@@ -482,6 +482,33 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
         <p class="q" id="done" hidden style="text-align:center;color:var(--ember)"></p>
         <div class="wkhint" id="wk-hint" hidden><span>Heute ist Sonntag. Magst du auf deine Woche zurückschauen?</span><button class="btn ghost" id="wk-jump" type="button">Zum Wochenrückblick</button></div>
       </div>
+      <div class="card" id="nacht" aria-labelledby="n-h">
+        <h3 id="n-h">Gute-Nacht-Karte</h3>
+        <p class="mute">Eine sanfte Karte, die dich in die Nacht begleitet. Tippe auf den Stapel zum Mischen.</p>
+        <div class="draw" style="margin-top:6px">
+          <div class="drawcol">
+            <button class="stack mini" id="n-stack" type="button" aria-label="Gute-Nacht-Karten mischen"><span class="back"></span><span class="back"></span><span class="back"><b>Gute Nacht</b></span></button>
+            <p class="mute small" id="n-mix">Tippe auf den Stapel zum Mischen.</p>
+            <button class="btn pri" id="n-draw" type="button">Karte ziehen</button>
+          </div>
+          <div class="oracle" aria-live="polite">
+            <p class="mute" id="n-empty">Noch keine Gute-Nacht-Karte für heute.</p>
+            <div id="n-card" hidden>
+              <svg class="sym" viewBox="0 0 60 60" aria-hidden="true"><path d="M36 10a20 20 0 1 0 14 32A16 16 0 1 1 36 10z"/><path d="M14 12v6M11 15h6M48 14v4M46 16h4"/></svg>
+              <p class="kicker">Gute-Nacht-Karte</p>
+              <h3 id="n-name"></h3>
+              <p class="q" id="n-msg"></p>
+              <div class="fact"><b>Für die Nacht</b><span id="n-imp"></span></div>
+              <div class="nav" style="margin-top:14px">
+                <button class="btn ghost" id="n-speak" type="button" hidden>Vorlesen</button>
+                <button class="btn ghost" id="n-reise" type="button">Mit Klangreise einschlafen</button>
+                <button class="btn ghost" id="n-fav" type="button">Behalten</button>
+                <button class="btn ghost" id="n-redraw" type="button">Neue Karte</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="stats">
         <div class="stat lead"><b id="st-streak">0</b><span>Abende in Folge</span></div>
         <div class="stat"><b id="st-evenings">0</b><span>Abende insgesamt</span></div>
@@ -622,7 +649,7 @@ const LS = "tageskreis.v1";
 const S = { days: new Map(), st: { own: [], favs: [], reviews: {} }, mode: "local", loaded: true, backend: null };
 function lsLoad() { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { return {}; } }
 function lsSave() { const o = { days: Object.fromEntries(S.days), st: S.st }; try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} }
-function cleanDay(v) { return { items: Array.isArray(v && v.items) ? v.items.filter((x) => typeof x === "string") : [], card: v && v.card && typeof v.card === "object" ? v.card : null, moon: v && typeof v.moon === "string" ? v.moon : "", moonT: v && typeof v.moonT === "string" ? v.moonT : "" }; }
+function cleanDay(v) { return { items: Array.isArray(v && v.items) ? v.items.filter((x) => typeof x === "string") : [], card: v && v.card && typeof v.card === "object" ? v.card : null, moon: v && typeof v.moon === "string" ? v.moon : "", moonT: v && typeof v.moonT === "string" ? v.moonT : "", night: v && Number.isInteger(v.night) ? v.night : null }; }
 function cleanSt(v) { return { own: Array.isArray(v && v.own) ? v.own.filter((x) => x && typeof x.text === "string") : [], favs: Array.isArray(v && v.favs) ? v.favs.filter((x) => typeof x === "string") : [], reviews: v && v.reviews && typeof v.reviews === "object" && !Array.isArray(v.reviews) ? v.reviews : {} }; }
 function useLocal() {
   S.mode = "local"; S.loaded = true;
@@ -661,7 +688,7 @@ async function boot() {
     useLocal(); renderAll();
   });
 }
-const dayOf = (k) => S.days.get(k) || { items: [], card: null, moon: "" };
+const dayOf = (k) => S.days.get(k) || { items: [], card: null, moon: "", night: null };
 async function saveDay(k, patch) {
   if (!S.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); throw new Error("loading"); }
   const v = { ...dayOf(k), ...patch };
@@ -857,7 +884,7 @@ function renderSpeak() {
   const ok = S.tts && !S.ttsOff;
   $("speak").hidden = !ok; $("seen-read").hidden = !ok;
   $("speak").textContent = S.speaking ? "Stopp" : "Vorlesen";
-  if (typeof reiseInfo === "function") { try { reiseInfo(); renderWeek(); } catch {} }
+  if (typeof reiseInfo === "function") { try { reiseInfo(); renderWeek(); renderNight(); } catch {} }
 }
 $("speak").addEventListener("click", () => { if (S.speaking) { S.tts.stop(); return; } const c = currentCard(); if (c) say((c.name ? c.name + ". " : "") + c.msg); });
 function setPhase(t, sub) { $("phase").textContent = t; $("phase-sub").textContent = sub || ""; }
@@ -1360,13 +1387,14 @@ function renderJar() {
 $("jar-next").addEventListener("click", () => { pickJar(); renderJar(); });
 let shown = 7;
 function renderDays() {
-  const keys = [...S.days.keys()].filter((k) => dayOf(k).items.length || dayOf(k).card || dayOf(k).moon).sort().reverse();
+  const keys = [...S.days.keys()].filter((k) => { const v = dayOf(k); return v.items.length || v.card || v.moon || NIGHT[v.night]; }).sort().reverse();
   if (!keys.length) { $("days").innerHTML = '<p class="empty">Deine Tage erscheinen hier: die Karte vom Morgen und deine Lichter vom Abend.</p>'; $("more").hidden = true; return; }
   $("days").innerHTML = keys.slice(0, shown).map((k) => {
     const v = dayOf(k), c = cardOf(v.card);
     return `<article class="day"><b>${esc(fmtShort.format(parseKey(k)))}</b>
       ${v.moon ? `<p class="mute small">Mond · ${esc(v.moonT || "Mondnotiz")}</p><p style="white-space:pre-wrap">${esc(v.moon)}</p>` : ""}
       ${c ? `<p class="mute small">Morgen · ${esc(c.set)}</p><p class="mc">${esc(c.name ? c.name + ": " : "")}${esc(c.msg)}</p>` : ""}
+      ${NIGHT[v.night] ? `<p class="mute small">Nacht · Gute-Nacht-Karte</p><p class="mc">${esc(NIGHT[v.night][0])}: ${esc(NIGHT[v.night][1])}</p>` : ""}
       ${v.items.length ? `<p class="mute small">Abend · ${v.items.length} ${v.items.length === 1 ? "Licht" : "Lichter"}</p><ol>${v.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${v.items.length || k === eveningKey() ? `<button class="btn ghost" type="button" data-edit="${esc(k)}" style="align-self:flex-start">Lichter bearbeiten</button>` : ""}</article>`;
   }).join("");
@@ -1531,7 +1559,7 @@ renderReiseLen(); reiseInfo();
 const fmtDM = new Intl.DateTimeFormat("de-CH", { weekday: "short", day: "numeric", month: "long" });
 function weekKeys() { const e = parseKey(eveningKey()); return Array.from({ length: 7 }, (_, i) => keyOf(addDays(e, i - 6))); }
 function weekData() {
-  return weekKeys().map((k) => { const v = dayOf(k), c = cardOf(v.card); return { k, c, items: v.items }; }).filter((x) => x.c || x.items.length);
+  return weekKeys().map((k) => { const v = dayOf(k), c = cardOf(v.card); return { k, c, items: v.items, n: NIGHT[v.night] }; }).filter((x) => x.c || x.items.length || x.n);
 }
 const reviews = () => Object.entries(S.st.reviews || {}).filter(([, v]) => v && typeof v.text === "string").sort((a, b) => (a[0] < b[0] ? 1 : -1));
 function renderWeek() {
@@ -1564,7 +1592,7 @@ $("wk-go").addEventListener("click", async () => {
   await flush();
   const data = weekData();
   if (!data.length) { $("wk-status").textContent = "Für einen Rückblick braucht es zuerst ein paar Einträge in dieser Woche: eine Morgenkarte oder Lichter am Abend."; return; }
-  const lines = data.map((x) => `${fmtDM.format(parseKey(x.k))}:` + (x.c ? `\n  Morgenkarte (${x.c.set}): ${x.c.name ? x.c.name + " – " : ""}${x.c.msg}` : "") + (x.items.length ? `\n  Dankbar für: ${x.items.join(" | ")}` : "")).join("\n");
+  const lines = data.map((x) => `${fmtDM.format(parseKey(x.k))}:` + (x.c ? `\n  Morgenkarte (${x.c.set}): ${x.c.name ? x.c.name + " – " : ""}${x.c.msg}` : "") + (x.items.length ? `\n  Dankbar für: ${x.items.join(" | ")}` : "") + (x.n ? `\n  Gute-Nacht-Karte: ${x.n[0]} – ${x.n[1]}` : "")).join("\n");
   const prompt = `Du schreibst einen persönlichen Wochenrückblick für eine Person, die jeden Morgen eine Karte zieht und jeden Abend aufschreibt, wofür sie dankbar ist. Sie arbeitet mit Klang und Klangschalen.
 Schreib warm, aufmerksam und ehrlich, wie eine gute Freundin, die genau hingeschaut hat.
 Regeln:
@@ -1740,6 +1768,68 @@ $("a-go").addEventListener("click", runAtem);
 $("a-stop").addEventListener("click", endAtem);
 renderAtem();
 
+
+/* ---------- Gute-Nacht-Karten ---------- */
+const NIGHT = [
+  ["Ruhe", "Der Tag darf jetzt zu Ende gehen. Was nicht fertig ist, wartet geduldig auf morgen.", "Sag leise zu dir: Für heute ist es genug."],
+  ["Loslassen", "Leg ab, was du heute getragen hast. Es gehört nicht mit ins Bett.", "Stell dir vor, du stellst einen schweren Rucksack vor die Tür."],
+  ["Geborgenheit", "Du bist gehalten, auch wenn du die Augen schliesst. Die Nacht passt auf dich auf.", "Zieh die Decke bis zum Kinn und spür die Wärme."],
+  ["Dankbarkeit", "Ein einziger guter Moment von heute genügt, um mit einem Lächeln einzuschlafen.", "Denk an ein Gesicht, das dir heute gutgetan hat."],
+  ["Vergebung", "Sei sanft mit dir für das, was heute nicht gelungen ist. Morgen ist ein neuer Anfang.", "Leg eine Hand aufs Herz und sag: Ich verzeihe mir."],
+  ["Sternenhimmel", "Über dir leuchten Sterne, die schon unzählige Nächte gesehen haben. Du bist Teil von etwas Grossem.", "Stell dir einen weiten, klaren Nachthimmel vor."],
+  ["Mondlicht", "Wie der Mond musst du nicht immer voll sein. Auch im Abnehmen liegt Schönheit.", "Atme dreimal langsam aus, länger als ein."],
+  ["Stille", "In der Stille kehrt deine Kraft zurück. Du musst jetzt nichts mehr tun.", "Lausche drei Atemzüge lang nur der Stille."],
+  ["Traum", "Lade einen schönen Traum ein. Deine Seele weiss, wohin sie reisen möchte.", "Frag dich: Wovon möchte ich heute träumen?"],
+  ["Schwere", "Dein Körper darf schwer werden. Die Matratze trägt dich ganz.", "Lass von den Füssen bis zum Kopf alles sinken."],
+  ["Herzlicht", "Dein Herz hat heute viel gegeben. Jetzt darf es sich selbst wärmen.", "Stell dir ein kleines, warmes Licht in deiner Brust vor."],
+  ["Vertrauen", "Was dich beschäftigt, darf die Nacht für dich halten. Oft kommt die Antwort am Morgen.", "Übergib eine Sorge mit einem langen Ausatmen an die Nacht."],
+  ["Klang", "Ein letzter Klang verweht. Mit ihm darf auch der Tag verklingen.", "Schlag die Klangschale an und lausche, bis nichts mehr zu hören ist."],
+  ["Wellen", "Dein Atem kommt und geht wie Wellen am Ufer. Ganz von allein.", "Zähl zehn Atemzüge, ohne sie zu verändern."],
+  ["Nest", "Du darfst dich klein machen und dich einkuscheln, wie ein Vogel in seinem Nest.", "Roll dich ein wenig ein und spür, wie geborgen das ist."],
+  ["Frieden", "Schliess Frieden mit diesem Tag, so wie er war.", "Sag zum Tag: Danke und auf Wiedersehen."],
+  ["Verbundenheit", "Menschen, die dich lieben, schlafen unter demselben Himmel. Du bist nicht allein.", "Schick einem lieben Menschen einen stillen Gute-Nacht-Gruss."],
+  ["Heilung", "Im Schlaf heilt dein Körper. Jede Zelle darf sich erholen.", "Danke deinem Körper für alles, was er heute getragen hat."],
+  ["Dunkelheit", "Die Dunkelheit ist kein Feind. Sie ist der Raum, in dem Neues keimt.", "Lass die Augen geschlossen ruhen, auch wenn der Schlaf noch nicht kommt."],
+  ["Wolken", "Lass deine Gedanken ziehen wie Wolken am Nachthimmel. Du musst keinen festhalten.", "Beobachte einen Gedanken und lass ihn weiterziehen."],
+  ["Zärtlichkeit", "Sprich heute Abend so zärtlich mit dir wie mit einem Kind, das einschläft.", "Flüstere dir einen liebevollen Satz zu."],
+  ["Vorfreude", "Irgendwo wartet schon ein neuer Morgen auf dich, mit frischem Licht.", "Denk an eine kleine Freude, die dich morgen erwartet."],
+  ["Schutz", "Ein schützendes Licht umhüllt dich und dein Zuhause. Alles ist gut, so wie es jetzt ist.", "Atme dieses Licht ein und lass es um dich weit werden."],
+  ["Genug", "Du hast heute genug getan. Du bist genug.", "Sag dreimal leise: Ich bin genug."]
+];
+let nOrder = shuffle([...NIGHT.keys()]), nMix = 0;
+$("n-stack").addEventListener("click", () => {
+  shuffle(nOrder); nMix++; $("n-mix").textContent = `${nMix}× gemischt`;
+  const st = $("n-stack"); st.classList.remove("mixing", "pull"); void st.offsetWidth; st.classList.add("mixing");
+});
+async function nDraw() {
+  const top = nOrder.shift(); nOrder.push(top);
+  const st = $("n-stack");
+  if (!reduced()) { st.classList.remove("pull", "mixing"); void st.offsetWidth; st.classList.add("pull"); await sleep(900); }
+  st.classList.remove("pull", "mixing"); nMix = 0; $("n-mix").textContent = "Tippe auf den Stapel zum Mischen.";
+  try { await saveDay(eveningKey(), { night: top }); } catch { return; }
+  renderNight(); renderDays(); toast("Deine Gute-Nacht-Karte ist da.");
+}
+$("n-draw").addEventListener("click", nDraw);
+$("n-redraw").addEventListener("click", nDraw);
+const nightCard = () => NIGHT[dayOf(eveningKey()).night];
+function renderNight() {
+  const c = nightCard();
+  $("n-empty").hidden = !!c; $("n-card").hidden = !c;
+  $("n-speak").hidden = !(S.tts && !S.ttsOff);
+  if (!c) return;
+  $("n-name").textContent = c[0]; $("n-msg").textContent = c[1]; $("n-imp").textContent = c[2];
+  const fav = mineList().includes(c[1]);
+  $("n-fav").textContent = fav ? "Behalten ✓" : "Behalten"; $("n-fav").setAttribute("aria-pressed", String(fav));
+}
+$("n-speak").addEventListener("click", () => { const c = nightCard(); if (c) say(`${c[0]}. ${c[1]} … Für die Nacht: ${c[2]}`); });
+$("n-reise").addEventListener("click", () => $("reise").scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }));
+$("n-fav").addEventListener("click", async () => {
+  const c = nightCard(); if (!c) return;
+  const favs = S.st.favs.includes(c[1]) ? S.st.favs.filter((x) => x !== c[1]) : [c[1], ...S.st.favs];
+  try { await saveState({ favs }); toast(favs.includes(c[1]) ? "In »Meine Sätze« aufgenommen" : "Aus »Meine Sätze« entfernt"); } catch {}
+  renderAll();
+});
+
 /* ---------- Übernahme aus Abendlicht und Kraftquelle ---------- */
 const MON = { januar: 1, februar: 2, märz: 3, maerz: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 function parseAbendlicht(txt) {
@@ -1773,7 +1863,7 @@ $("imp-go").addEventListener("click", async () => {
 
 /* ---------- Gesamt ---------- */
 function renderAll() {
-  renderLead(); drawArc(); renderMoon(); renderDecks(); renderCard(); renderWeek(); renderMonth();
+  renderLead(); drawArc(); renderMoon(); renderDecks(); renderCard(); renderWeek(); renderMonth(); renderNight();
   if (!E.dirty && !(document.activeElement && document.activeElement.closest("#glist")) && S.dictState === "idle") loadEditor(E.edit);
   renderSide();
 }
