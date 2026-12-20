@@ -228,8 +228,9 @@ footer{color:var(--mute);font-size:14px}
         <div class="music">
           <label class="tog"><input type="checkbox" id="m-on" checked> Sanfte Musik im Hintergrund</label>
           <div class="chips" id="m-style" role="group" aria-label="Musik"></div>
-          <div id="own" hidden><label for="m-file">Eigene Musik vom Handy</label><input type="file" id="m-file" accept="audio/*">
-            <p class="mute small" id="own-info" style="margin-top:6px">Wähle ein Lied oder eine Musikdatei, etwa eine MP3 aus deinen Dateien. Sie läuft in Schleife und bleibt nur, solange die App offen ist.</p></div>
+          <div id="own" hidden><label for="m-file">Eigene Musik vom Handy</label><input type="file" id="m-file" accept="audio/*,.mp3,.m4a,.wav,.aac">
+            <p class="mute small" id="own-info" style="margin-top:6px">Wähle ein Lied oder eine Musikdatei, etwa eine MP3 aus deinen Dateien. Sie läuft in Schleife und bleibt nur, solange die App offen ist.</p>
+            <button class="btn ghost" id="m-clear" type="button" hidden style="margin-top:10px">Musik entfernen</button></div>
           <div><label for="m-freq">Grundfrequenz</label><select id="m-freq"></select>
             <p class="mute small" id="f-info" style="margin-top:6px"></p></div>
           <label class="tog"><input type="checkbox" id="b-on"> Binaurale Schwebung (nur mit Kopfhörern)</label>
@@ -750,7 +751,7 @@ function musicStart() {
   M.out = out; M.osc = []; M.on = true;
   if (mStyle === "relax") relax(f, lp, t);
   if (mStyle === "eigene") {
-    if (!audioEl.src) { M.on = false; $("m-file").click(); toast("Wähl zuerst eine Musikdatei von deinem Handy."); return; }
+    if (!audioEl.getAttribute("src")) { M.on = false; $("m-file").click(); toast("Wähl zuerst eine Musikdatei von deinem Handy."); return; }
     if (!M.src) M.src = actx.createMediaElementSource(audioEl);
     try { M.src.disconnect(); } catch {}
     M.src.connect(out); audioEl.currentTime = audioEl.currentTime || 0; audioEl.play().catch(() => {});
@@ -815,12 +816,31 @@ $("m-style").addEventListener("click", (e) => {
   $("own").hidden = mStyle !== "eigene";
   restartMusic();
 });
+const OWN_HINT = "Wähle eine Musikdatei aus der App Dateien, etwa deine Klangschalen-Aufnahme aus Sprachmemos. Sie läuft in Schleife, solange die App offen ist.";
+$("own-info").textContent = OWN_HINT;
 $("m-file").addEventListener("change", () => {
   const f = $("m-file").files[0]; if (!f) return;
+  if (M.on && mStyle === "eigene") musicStop(0.5);
+  audioEl.pause();
   if (audioEl.src) URL.revokeObjectURL(audioEl.src);
   audioEl.src = URL.createObjectURL(f); ownName = f.name;
-  $("own-info").textContent = `Bereit: ${f.name}. Sie läuft in Schleife, solange die App offen ist.`;
-  if (M.on) restartMusic();
+  $("m-file").value = "";
+  $("own-info").textContent = `Gewählt: ${f.name}. Tippe auf »Nur Musik anhören« oder starte den Timer.`;
+  $("m-clear").hidden = false;
+});
+audioEl.addEventListener("error", () => {
+  if (!audioEl.getAttribute("src")) return;
+  $("own-info").textContent = `»${ownName}« kann hier nicht abgespielt werden. Versuch eine MP3- oder M4A-Datei, zum Beispiel eine Sprachmemo-Aufnahme.`;
+});
+$("m-clear").addEventListener("click", () => {
+  if (M.on) musicStop(0.5);
+  audioEl.pause();
+  if (audioEl.src) URL.revokeObjectURL(audioEl.src);
+  audioEl.removeAttribute("src"); audioEl.load(); ownName = "";
+  $("m-file").value = "";
+  $("own-info").textContent = OWN_HINT;
+  $("m-clear").hidden = true;
+  toast("Musik entfernt. Du kannst eine neue Datei wählen.");
 });
 $("m-vol").addEventListener("input", () => { try { localStorage.setItem("rauhnaechte.mvol", $("m-vol").value); } catch {} if (M.on && M.out) M.out.gain.setTargetAtTime(mVol(), actx.currentTime, 0.3); });
 $("b-vol").addEventListener("input", () => { try { localStorage.setItem("rauhnaechte.bvol", $("b-vol").value); } catch {} if (M.on && M.bOut) M.bOut.gain.setTargetAtTime(bVol(), actx.currentTime, 0.3); });
