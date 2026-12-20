@@ -603,17 +603,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
           <p class="mute small">Deine Sätze erscheinen am Morgen auch als eigenes Kartenset »Meine Sätze«.</p>
         </div>
       </div>
-      <details class="card" id="import">
-        <summary>Einträge aus Abendlicht und Kraftquelle übernehmen</summary>
-        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
-          <p><b>Abendlicht:</b> Öffne Abendlicht, tippe ganz unten auf »Alles kopieren« und füge den Text hier ein.</p>
-          <textarea id="imp-a" placeholder="Hier den kopierten Text aus Abendlicht einfügen" style="min-height:110px"></textarea>
-          <p><b>Kraftquelle:</b> Schreib oder füge deine Sätze ein, einen pro Zeile.</p>
-          <textarea id="imp-k" placeholder="Ein Satz pro Zeile" style="min-height:90px"></textarea>
-          <div class="nav"><button class="btn pri" id="imp-go" type="button">Übernehmen</button></div>
-          <p class="mute small" id="imp-info">Bereits vorhandene Einträge bleiben erhalten. Doppelte werden nicht zweimal übernommen.</p>
-        </div>
-      </details>
     </div>
   </section>
 </main>
@@ -1532,7 +1521,8 @@ async function runReise() {
       $("r-text").textContent = text; $("r-sub").textContent = `${i + 1} von ${steps.length}`;
       if (bell) strike();
       if (!(await rWait(bell ? 2.5 : 0.8, tok))) return;
-      const spoke = await say(text); if (tok.stop) return;
+      const t0 = Date.now(), spoke = await say(text); if (tok.stop) return;
+      if (i === 0 && (!spoke || Date.now() - t0 < 1500)) $("r-info").textContent = "Hörst du keine Stimme? Tippe unten rechts auf das Lautsprecher-Symbol, damit es nicht durchgestrichen ist, und schalte am iPhone den Lautlos-Schalter aus. Der Text steht hier zum Mitlesen.";
       if (!spoke && !(await rWait(Math.max(4, text.split(/\s+/).length * 0.45), tok))) return;
       if (!(await rWait(pause * f, tok))) return;
     }
@@ -1547,6 +1537,7 @@ function endReise(stopped) {
   try { S.tts && S.tts.stop(); } catch {}
   try { R.lock && R.lock.release(); } catch {} R.lock = null;
   if (stopped) { clearTimeout(sleepT); musicStop(3); }
+  reiseInfo();
   $("r-run").hidden = true; $("r-go").hidden = false; $("r-stop").hidden = true; $("r-len").hidden = false; $("r-prog").style.width = "0";
 }
 $("r-go").addEventListener("click", runReise);
@@ -1827,37 +1818,6 @@ $("n-fav").addEventListener("click", async () => {
   const c = nightCard(); if (!c) return;
   const favs = S.st.favs.includes(c[1]) ? S.st.favs.filter((x) => x !== c[1]) : [c[1], ...S.st.favs];
   try { await saveState({ favs }); toast(favs.includes(c[1]) ? "In »Meine Sätze« aufgenommen" : "Aus »Meine Sätze« entfernt"); } catch {}
-  renderAll();
-});
-
-/* ---------- Übernahme aus Abendlicht und Kraftquelle ---------- */
-const MON = { januar: 1, februar: 2, märz: 3, maerz: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
-function parseAbendlicht(txt) {
-  const out = new Map(); let cur = null;
-  for (const raw of txt.split(/\r?\n/)) {
-    const line = raw.trim(); if (!line) continue;
-    const m = line.match(/(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/);
-    if (m && MON[m[2].toLowerCase()]) { cur = `${m[3]}-${pad(MON[m[2].toLowerCase()])}-${pad(+m[1])}`; if (!out.has(cur)) out.set(cur, []); continue; }
-    const it = line.match(/^\d+\.\s+(.+)$/);
-    if (cur && it) out.get(cur).push(it[1].trim().slice(0, 400));
-  }
-  return out;
-}
-$("imp-go").addEventListener("click", async () => {
-  if (!S.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
-  const a = parseAbendlicht($("imp-a").value), lines = $("imp-k").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-  if (!a.size && !lines.length) { $("imp-info").textContent = "Füge zuerst den kopierten Text oder deine Sätze ein."; return; }
-  let nd = 0, ns = 0;
-  try {
-    for (const [k, items] of a) {
-      const have = dayOf(k).items, add = items.filter((x) => !have.includes(x));
-      if (add.length) { await saveDay(k, { items: [...have, ...add] }); nd++; }
-    }
-    const newOwn = lines.filter((t) => !mineList().includes(t)).map((t) => ({ id: rid(), text: t.slice(0, 160) }));
-    if (newOwn.length) { await saveState({ own: [...S.st.own, ...newOwn] }); ns = newOwn.length; }
-  } catch { $("imp-info").textContent = "Das hat nicht ganz geklappt. Versuch es nochmals, schon Übernommenes wird nicht doppelt gespeichert."; return; }
-  $("imp-info").textContent = nd || ns ? `Übernommen: ${nd} ${nd === 1 ? "Abend" : "Abende"} und ${ns} ${ns === 1 ? "Satz" : "Sätze"}.` : "Nichts Neues gefunden. Prüf, ob der Text vollständig eingefügt ist.";
-  if (nd || ns) { $("imp-a").value = ""; $("imp-k").value = ""; }
   renderAll();
 });
 
