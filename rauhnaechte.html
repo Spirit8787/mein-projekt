@@ -139,7 +139,9 @@ textarea:focus,input:focus{outline:2px solid var(--frost);outline-offset:0;borde
 input[type=file]{width:100%;font:15px var(--body);color:var(--mute)}
 select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 .draw{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
-@media(max-width:640px){.draw{grid-template-columns:minmax(0,1fr)}.stack{max-width:220px;justify-self:center}}
+.drawcol{display:flex;flex-direction:column;align-items:center;gap:14px}
+.drawcol .stack{margin-bottom:8px}
+@media(max-width:640px){.draw{grid-template-columns:minmax(0,1fr)}.drawcol .stack{max-width:200px}}
 .stack{position:relative;aspect-ratio:2/3;width:100%;border:0;background:none;padding:0}
 .stack .back{position:absolute;inset:0;border-radius:16px;border:2px solid #c9a35c;background:radial-gradient(circle at 50% 42%,#3d2c4e 0 22%,transparent 23%),repeating-conic-gradient(from 0deg at 50% 42%,#2a1f36 0 10deg,#33263f 10deg 20deg);box-shadow:0 8px 0 #0007;display:grid;place-items:center}
 .stack .back:nth-child(1){transform:rotate(-6deg) translate(-8px,4px)}
@@ -166,9 +168,9 @@ select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);
 .stack.mini .back:nth-child(1){transform:rotate(-8deg) translate(-10px,6px)}
 .stack.mini .back:nth-child(2){transform:rotate(5deg) translate(8px,2px)}
 .stack.mini .back:nth-child(3){transform:rotate(-2deg) translate(-3px,-2px)}
-.stack.mini.mixing .back:nth-child(1){animation:mixl .45s ease-in-out}
-.stack.mini.mixing .back:nth-child(2){animation:mixr .45s ease-in-out}
-.stack.mini.mixing .back:nth-child(3){animation:mixl .45s ease-in-out .08s}
+.stack.mixing .back:nth-child(1){animation:mixl .45s ease-in-out}
+.stack.mixing .back:nth-child(2){animation:mixr .45s ease-in-out}
+.stack.mixing .back:nth-child(3){animation:mixl .45s ease-in-out .08s}
 @keyframes mixl{50%{transform:translate(-42%,-6%) rotate(-14deg)}}
 @keyframes mixr{50%{transform:translate(42%,-4%) rotate(12deg)}}
 .fan{display:flex;flex-direction:column;gap:16px}
@@ -198,7 +200,7 @@ select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);
 footer{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.tc,.stack.mini.mixing .back{animation:none}.fc{transition:none}.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.tc,.stack.mixing .back{animation:none}.fc{transition:none}.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
 </style>
 </head>
 <body>
@@ -305,10 +307,14 @@ footer{color:var(--mute);font-size:14px}
   <section class="band cardband" aria-labelledby="c-h">
     <div class="in">
       <h2 id="c-h">Karte der Nacht</h2>
-      <p class="lead">Wähle ein Kartenset, atme einmal tief durch und tippe auf den Stapel. Die Karte wird im Tagebuch dieser Nacht festgehalten.</p>
+      <p class="lead">Wähle ein Kartenset, atme einmal tief durch und mische, so oft du magst, indem du auf den Stapel tippst. Dann ziehst du die oberste Karte. Sie wird im Tagebuch dieser Nacht festgehalten.</p>
       <div class="chips" id="decks" role="group" aria-label="Kartenset" style="margin-top:18px"></div>
       <div class="draw">
-        <button class="stack" id="stack" type="button" aria-label="Karte ziehen"><span class="back"></span><span class="back"></span><span class="back"><b id="stack-t"></b></span></button>
+        <div class="drawcol">
+          <button class="stack" id="stack" type="button" aria-label="Karten mischen"><span class="back"></span><span class="back"></span><span class="back"><b id="stack-t"></b></span></button>
+          <p class="mute small" id="mixc">Tippe auf den Stapel zum Mischen.</p>
+          <button class="btn pri" id="drawbtn" type="button">Karte ziehen</button>
+        </div>
         <div class="oracle" id="oracle" aria-live="polite">
           <p class="mute" id="oracle-empty">Noch keine Karte für diese Nacht.</p>
           <div id="oracle-card" hidden>
@@ -1197,13 +1203,22 @@ $("sp-redo").addEventListener("click", () => {
   if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Wirklich neu legen? Die jetzige Legung wird ersetzt."; setTimeout(() => { b.classList.remove("arm"); b.textContent = "Neu legen"; }, 4000); return; }
   b.classList.remove("arm"); b.textContent = "Neu legen"; spNew = true; mixes = 0; renderSpread();
 });
+const orders = {}, mixCount = {};
+function order(k) { if (!orders[k]) orders[k] = shuffle(DECKS[k][1].map((_, i) => i)); return orders[k]; }
+function showMix() { const n = mixCount[deck] || 0; $("mixc").textContent = n ? `${n}× gemischt` : "Tippe auf den Stapel zum Mischen."; }
+function mixDeck() {
+  shuffle(order(deck)); mixCount[deck] = (mixCount[deck] || 0) + 1; showMix();
+  const st = $("stack"); st.classList.remove("mixing", "pull"); void st.offsetWidth; st.classList.add("mixing");
+}
 async function draw() {
   if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
   const [setName, cards] = DECKS[deck];
-  const c = cards[Math.floor(Math.random() * cards.length)];
+  const o = order(deck), top = o.shift(); o.push(top);
+  const c = cards[top];
+  mixCount[deck] = 0; showMix();
   const st = $("stack");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { st.classList.remove("pull"); void st.offsetWidth; st.classList.add("pull"); await new Promise((r) => setTimeout(r, 900)); }
-  st.classList.remove("pull");
+  st.classList.remove("pull", "mixing");
   $("j-card").value = `${c[0]} (${setName})`;
   state.dirty = true; renderCard();
   await saveJournal(true);
@@ -1212,9 +1227,10 @@ async function draw() {
 $("decks").addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
   deck = b.dataset.d; try { localStorage.setItem("rauhnaechte.deck", deck); } catch {}
-  renderDecks();
+  renderDecks(); showMix();
 });
-$("stack").addEventListener("click", draw);
+$("stack").addEventListener("click", mixDeck);
+$("drawbtn").addEventListener("click", draw);
 $("redraw").addEventListener("click", draw);
 $("o-use").addEventListener("click", () => {
   const ta = $("j-note"), q = `${$("o-name").textContent}: ${$("o-msg").textContent}`;
