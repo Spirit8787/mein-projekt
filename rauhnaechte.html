@@ -159,6 +159,25 @@ select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);
 .sym{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#7a4f8a}
 .spread{margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--line);padding-top:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:16px}
 .spread h3{font-size:clamp(28px,4vw,38px)}
+.spstart{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:center}
+@media(max-width:560px){.spstart{grid-template-columns:minmax(0,1fr)}.stack.mini{max-width:150px;justify-self:center}}
+.spctl{display:flex;flex-direction:column;gap:10px}
+.stack.mini .back b{margin-top:70%;font-size:20px}
+.stack.mini .back:nth-child(1){transform:rotate(-8deg) translate(-10px,6px)}
+.stack.mini .back:nth-child(2){transform:rotate(5deg) translate(8px,2px)}
+.stack.mini .back:nth-child(3){transform:rotate(-2deg) translate(-3px,-2px)}
+.stack.mini.mixing .back:nth-child(1){animation:mixl .45s ease-in-out}
+.stack.mini.mixing .back:nth-child(2){animation:mixr .45s ease-in-out}
+.stack.mini.mixing .back:nth-child(3){animation:mixl .45s ease-in-out .08s}
+@keyframes mixl{50%{transform:translate(-42%,-6%) rotate(-14deg)}}
+@keyframes mixr{50%{transform:translate(42%,-4%) rotate(12deg)}}
+.fan{display:flex;flex-direction:column;gap:16px}
+.fangrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.fc{aspect-ratio:2/3;border-radius:10px;border:2px solid #c9a35c;background:repeating-conic-gradient(from 0deg at 50% 50%,#2a1f36 0 12deg,#33263f 12deg 24deg);padding:0;transition:transform .2s}
+.fc:hover:not(:disabled){transform:translateY(-6px)}
+.fc:disabled{background:#efe6d8;color:#2b1f2f;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.fc .sym{width:30px;height:30px}
+.fc small{font-size:11px;line-height:1.1;text-align:center}
 .spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .spgrid:empty{display:none}
 .tc{border:2px solid #c9a35c;background:#efe6d8;color:#2b1f2f;border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-height:150px;animation:deal .5s ease-out backwards}
@@ -179,7 +198,7 @@ select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);
 footer{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.tc{animation:none}.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.tc,.stack.mini.mixing .back{animation:none}.fc{transition:none}.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
 </style>
 </head>
 <body>
@@ -308,7 +327,24 @@ footer{color:var(--mute);font-size:14px}
       <div class="spread" id="spread">
         <h3 id="sp-h"></h3>
         <p class="mute" id="sp-lead">Zwölf Karten der Grossen Arkana, eine für jeden Monat, dazu eine Jahreskarte als Überschrift für das ganze Jahr. Lege sie einmal, am besten in einer ruhigen Rauhnacht. Die Monatskarten erscheinen auch im Jahresspiegel.</p>
-        <div class="nav"><button class="btn pri" id="sp-lay" type="button">Jahreslegung legen</button></div>
+        <div id="sp-start" class="spstart">
+          <button class="stack mini" id="sp-mixer" type="button" aria-label="Karten mischen"><span class="back"></span><span class="back"></span><span class="back"></span><span class="back"><b>Tarot</b></span></button>
+          <div class="spctl">
+            <p><b>1. Mischen:</b> Tippe so oft auf den Stapel, wie es sich richtig anfühlt. Ihr könnt auch abwechselnd mischen.</p>
+            <p class="mute small" id="sp-mixc">Noch nicht gemischt.</p>
+            <p><b>2. Ziehen:</b> Wählt eure Karten selbst aus den 22 verdeckten Karten.</p>
+            <div class="nav">
+              <button class="btn pri" id="sp-pick" type="button">Karten selbst ziehen</button>
+              <button class="btn ghost" id="sp-lay" type="button">Automatisch legen</button>
+              <button class="btn ghost" id="sp-back" type="button" hidden>Zurück zur Legung</button>
+            </div>
+          </div>
+        </div>
+        <div id="sp-fan" class="fan" hidden>
+          <p class="q" id="sp-prompt"></p>
+          <div class="fangrid" id="sp-fangrid"></div>
+          <div class="nav"><button class="btn ghost" id="sp-cancel" type="button">Abbrechen</button></div>
+        </div>
         <div class="spgrid" id="sp-grid"></div>
         <div class="spdet" id="sp-det" hidden aria-live="polite">
           <svg class="sym" id="sp-sym" viewBox="0 0 60 60" aria-hidden="true"></svg>
@@ -1082,12 +1118,21 @@ function renderCard() {
 
 /* ---------- Tarot-Jahreslegung ---------- */
 const TID = `${Y}-tarot`;
-let spSel = -1, spAnim = false;
+let spSel = -1, spAnim = false, spNew = false, spFan = false, mixes = 0, picks = [];
+let deckOrder = TAROT.map((_, i) => i);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+shuffle(deckOrder);
+const pickLabel = (n) => n === 0 ? `Jahreskarte ${Y + 1}` : MONTHS[n - 1];
 function renderSpread() {
   const sp = state.docs[TID], cards = sp && Array.isArray(sp.cards) ? sp.cards : null;
   $("sp-h").textContent = `Tarot-Jahreslegung ${Y + 1}`;
-  $("sp-lay").hidden = !!cards; $("sp-redo").hidden = !cards; $("sp-lead").hidden = !!cards;
-  if (!cards) { $("sp-grid").innerHTML = ""; $("sp-det").hidden = true; return; }
+  const choose = !cards || spNew;
+  $("sp-start").hidden = !choose || spFan; $("sp-fan").hidden = !spFan;
+  $("sp-back").hidden = !(cards && spNew);
+  $("sp-redo").hidden = !cards || choose; $("sp-lead").hidden = !choose || spFan;
+  $("sp-mixc").textContent = mixes ? `${mixes}× gemischt.` : "Noch nicht gemischt.";
+  if (spFan) renderFan();
+  if (choose) { $("sp-grid").innerHTML = ""; $("sp-det").hidden = true; return; }
   const order = [12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   $("sp-grid").innerHTML = order.map((pos, i) => {
     const c = TAROT[cards[pos]]; if (!c) return "";
@@ -1114,19 +1159,43 @@ $("sp-grid").addEventListener("click", (e) => {
   showSpread(spSel);
   $("sp-det").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
-async function laySpread() {
+async function saveSpread(cards) {
   if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
-  const idx = TAROT.map((_, i) => i);
-  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-  spSel = 12; spAnim = true;
-  try { await backend.set(TID, { cards: idx.slice(0, 13), ts: Date.now() }); toast("Deine Jahreslegung liegt. Tippe eine Karte an, um sie zu lesen."); }
+  spSel = 12; spAnim = true; spNew = false; spFan = false;
+  try { await backend.set(TID, { cards, ts: Date.now(), mixes }); toast("Eure Jahreslegung liegt. Tippe eine Karte an, um sie zu lesen."); }
   catch { toast("Speichern hat nicht geklappt. Versuch es nochmals."); }
+  renderSpread();
 }
+// automatisch: Jahreskarte = oberste Karte des gemischten Stapels, dann die Monate
+function laySpread() { const top = deckOrder.slice(0, 13); saveSpread([...top.slice(1), top[0]]); }
+function renderFan() {
+  $("sp-prompt").textContent = picks.length < 13 ? `Wähle ${picks.length === 0 ? "die Jahreskarte" : "die Karte für " + MONTHS[picks.length - 1]} (${picks.length + 1} von 13)` : "";
+  $("sp-fangrid").innerHTML = deckOrder.map((ti, i) => {
+    const n = picks.indexOf(ti);
+    if (n < 0) return `<button type="button" class="fc" data-i="${i}" aria-label="Verdeckte Karte ${i + 1}"></button>`;
+    return `<button type="button" class="fc" disabled><svg class="sym" viewBox="0 0 60 60" aria-hidden="true">${TAROT[ti][3]}</svg><small>${esc(pickLabel(n))}</small></button>`;
+  }).join("");
+}
+$("sp-mixer").addEventListener("click", () => {
+  shuffle(deckOrder); mixes++;
+  const m = $("sp-mixer"); m.classList.remove("mixing"); void m.offsetWidth; m.classList.add("mixing");
+  $("sp-mixc").textContent = `${mixes}× gemischt.`;
+});
+$("sp-pick").addEventListener("click", () => { picks = []; spFan = true; renderSpread(); $("sp-fan").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+$("sp-cancel").addEventListener("click", () => { picks = []; spFan = false; renderSpread(); });
+$("sp-back").addEventListener("click", () => { spNew = false; spFan = false; renderSpread(); });
+$("sp-fangrid").addEventListener("click", (e) => {
+  const b = e.target.closest(".fc"); if (!b || b.disabled) return;
+  const ti = deckOrder[+b.dataset.i]; picks.push(ti);
+  toast(`${pickLabel(picks.length - 1)}: ${TAROT[ti][0]}`);
+  if (picks.length === 13) { const p = picks; picks = []; saveSpread([...p.slice(1), p[0]]); return; }
+  renderFan();
+});
 $("sp-lay").addEventListener("click", laySpread);
 $("sp-redo").addEventListener("click", () => {
   const b = $("sp-redo");
-  if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Wirklich neu legen? Die jetzige Legung geht verloren."; setTimeout(() => { b.classList.remove("arm"); b.textContent = "Neu legen"; }, 4000); return; }
-  b.classList.remove("arm"); b.textContent = "Neu legen"; laySpread();
+  if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Wirklich neu legen? Die jetzige Legung wird ersetzt."; setTimeout(() => { b.classList.remove("arm"); b.textContent = "Neu legen"; }, 4000); return; }
+  b.classList.remove("arm"); b.textContent = "Neu legen"; spNew = true; mixes = 0; renderSpread();
 });
 async function draw() {
   if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
