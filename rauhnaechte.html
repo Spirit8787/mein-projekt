@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rauhnächte</title>
+<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1422;--deep:#130e18;--card:#251c2e;--raise:#2f2439;--ink:#f1ebf4;--mute:#b8abc2;--line:#43364f;--frost:#a9c9dc;--ember:#ec6a3f;--ember-ink:#1b0d07;--danger:#ff8a7a;
+--disp:"Cormorant Garamond",Georgia,serif;--body:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,64px)}
+h2{font-size:clamp(30px,4.4vw,42px)}
+h3{font-size:24px}
+p{margin:0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
+
+/* Kopf mit Mondbogen */
+.hero{background:var(--deep);padding-top:max(28px,env(safe-area-inset-top,0px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px}
+.status{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.status[data-m=cloud] i{background:var(--frost)}
+.lead{font-size:clamp(18px,2.4vw,22px);margin-top:10px;max-width:46ch}
+.lead b{color:var(--ember);font-weight:700}
+.arc{margin-top:18px;position:relative}
+.arc svg{display:block;width:100%;height:auto}
+.arc .moon{cursor:pointer}
+.arc .moon circle.r{fill:none;stroke:none}
+.arc .moon circle.o{fill:var(--raise);stroke:var(--line);stroke-width:1.5}
+.arc .moon.done circle.o{fill:#c9b9d4;stroke:#c9b9d4}
+.arc .moon.now circle.o{fill:var(--ember);stroke:var(--ember)}
+.arc .moon.sel circle.r{stroke:var(--frost);stroke-width:2;fill:none}
+.arc .moon text{fill:var(--mute);font:500 13px var(--body);text-anchor:middle}
+.arc .moon text.n{fill:var(--ink);font-size:15px;font-weight:700}
+.arc .moon.now text.n{fill:var(--ember-ink)}
+.arc .moon.done text.n{fill:#1b1422}
+.arc .moon:focus-visible circle.r{stroke:var(--frost);stroke-width:3}
+.err{color:var(--danger);font-size:14px}
+.err:empty{display:none}
+
+/* Heute */
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.kicker{font-size:15px;color:var(--frost);font-weight:500}
+.q{font-family:var(--disp);font-style:italic;font-size:clamp(24px,3vw,30px);line-height:1.2}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.fact{background:var(--raise);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--frost)}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:var(--ember-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+label{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+textarea,input[type=text]{width:100%;font:16px/1.5 var(--body);color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--frost);outline-offset:0;border-color:transparent}
+.dots{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dots input{position:absolute;opacity:0;pointer-events:none}
+.dots label{width:44px;height:44px;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--deep);display:grid;place-items:center;font-weight:500;color:var(--mute)}
+.dots input:checked+label{background:var(--frost);border-color:var(--frost);color:#14202a}
+.dots input:focus-visible+label{outline:2px solid var(--frost);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.saved{font-size:14px;color:var(--mute)}
+
+/* Klangschale */
+.bowl{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bowl svg{width:120px;height:120px;flex:none}
+.bowl .w{fill:none;stroke:var(--frost);stroke-width:1.5;opacity:0;transform-origin:60px 60px}
+.bowl.ring .w{animation:wave 4.5s ease-out forwards}
+.bowl.ring .w:nth-of-type(2){animation-delay:.6s}
+@keyframes wave{0%{opacity:.6;transform:scale(.7)}100%{opacity:0;transform:scale(1.1)}}
+.time{font-size:40px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--deep);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--frost);border-color:var(--frost);color:#14202a}
+
+/* Wünsche */
+.wishband{background:var(--deep)}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:22px}
+.slip{aspect-ratio:3/4;border-radius:8px;background:#efe6d8;color:#3a2c22;display:grid;place-items:center;font-family:var(--disp);font-size:28px;font-weight:600;position:relative;overflow:hidden;box-shadow:0 6px 0 #0006}
+.slip.gone{background:transparent;border:1px dashed var(--line);color:var(--mute);box-shadow:none;font-size:15px;font-family:var(--body);text-align:center;padding:6px}
+.slip.last{background:var(--ember);color:var(--ember-ink)}
+.slip.burning{animation:burn 2.4s ease-in forwards}
+.slip.burning::after{content:"";position:absolute;inset:auto 0 0 0;height:100%;background:linear-gradient(to top,var(--ember),#ffd27a 40%,transparent 80%);animation:flame 2.4s ease-in forwards}
+@keyframes burn{0%{filter:none;transform:none}70%{filter:brightness(.6)}100%{opacity:0;transform:translateY(-14px) scale(.9)}}
+@keyframes flame{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
+.wishform{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px;margin-top:20px}
+.wishform div{display:flex;gap:10px;align-items:center}
+.wishform span{width:28px;flex:none;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.reveal{margin-top:22px;background:var(--ember);color:var(--ember-ink);border-radius:18px;padding:22px}
+.reveal p{font-family:var(--disp);font-size:clamp(26px,3.4vw,34px);line-height:1.15}
+
+/* Jahresspiegel */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:22px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.mon.cur{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember)}
+.mon h3 small{font-family:var(--body);font-size:14px;color:var(--mute);font-weight:500;margin-left:6px}
+.mon .bar{height:8px;border-radius:4px;background:var(--deep);overflow:hidden}
+.mon .bar i{display:block;height:100%;background:var(--frost)}
+.mon .ex{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mon textarea{min-height:70px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--ember);color:var(--ember-ink);font-weight:700;align-self:flex-start}
+
+.mantra{font-family:var(--disp);font-size:clamp(28px,4.6vw,46px);line-height:1.2;margin-top:18px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.mantra span{color:var(--line)}
+.mantra b{font-weight:600;color:var(--ink)}
+.prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.prep div{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.prep b{display:block;font-family:var(--disp);font-size:22px;margin-bottom:4px}
+footer{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="in">
+    <div class="top">
+      <h1>Rauhnächte</h1>
+      <span class="status" id="st" data-m="local"><i></i><span id="st-t">Wird geladen …</span></span>
+    </div>
+    <p class="lead" id="lead"></p>
+    <p class="err" id="note"></p>
+    <div class="arc" id="arc" role="group" aria-label="Die zwölf Rauhnächte"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="prep-band" hidden>
+    <div class="in">
+      <h2>Bis zum 24. Dezember vorbereiten</h2>
+      <div class="prep">
+        <div><b>13 Wünsche</b>Schreib sie unten auf, bevor die erste Nacht beginnt. Danach bleiben sie verborgen.</div>
+        <div><b>Räucherwerk</b>Kohle, Schale, Sand und Kräuter bereitlegen, etwa Weihrauch, Wacholder, Beifuss und Myrrhe.</div>
+        <div><b>Ordnung</b>Wohnung aufräumen, offene Rechnungen begleichen, Ausgeliehenes zurückgeben.</div>
+        <div><b>Notizbuch am Bett</b>Träume verblassen schnell. Halte sie gleich nach dem Aufwachen fest.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in grid">
+      <article class="card" aria-labelledby="n-title">
+        <div>
+          <p class="kicker" id="n-kicker"></p>
+          <h2 id="n-title"></h2>
+        </div>
+        <p class="q" id="n-q"></p>
+        <div class="facts">
+          <div class="fact"><b>Räuchern</b><span id="n-smoke"></span></div>
+          <div class="fact"><b>Kleines Ritual</b><span id="n-rite"></span></div>
+          <div class="fact"><b>Klang der Nacht</b><span id="n-tone"></span></div>
+        </div>
+        <div class="nav">
+          <button class="btn ghost" id="prev" type="button">Vorherige Nacht</button>
+          <button class="btn ghost" id="next" type="button">Nächste Nacht</button>
+        </div>
+      </article>
+
+      <article class="card" aria-label="Klangschale">
+        <h3>Klangschale</h3>
+        <div class="bowl" id="bowl">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="w" cx="60" cy="60" r="56"/><circle class="w" cx="60" cy="60" r="56"/>
+            <ellipse cx="60" cy="88" rx="44" ry="7" fill="#0006"/>
+            <path d="M14 52 Q16 92 60 92 Q104 92 106 52 Z" fill="#b98b4e"/>
+            <path d="M60 92 Q104 92 106 52 L84 52 Q84 86 60 92Z" fill="#8c6233"/>
+            <ellipse cx="60" cy="52" rx="46" ry="11" fill="#e0b878"/>
+            <ellipse cx="60" cy="53" rx="39" ry="8" fill="#6d4a24"/>
+          </svg>
+          <div>
+            <div class="time" id="time">10:00</div>
+            <p class="mute small" id="tstate">Bereit für die Stille</p>
+            <p class="small" id="tone-name" style="color:var(--frost)"></p>
+          </div>
+        </div>
+        <div class="chips" id="presets" role="group" aria-label="Dauer"></div>
+        <div class="nav">
+          <button class="btn pri" id="t-go" type="button">Starten</button>
+          <button class="btn" id="t-reset" type="button" disabled>Zurück</button>
+          <button class="btn ghost" id="strike" type="button">Nur anschlagen</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="in">
+      <form class="card" id="jf" novalidate>
+        <div class="row">
+          <h3 id="jf-h">Tagebuch</h3>
+          <span class="saved" id="jf-saved"></span>
+        </div>
+        <div class="grid" style="gap:18px">
+          <div><label for="j-dream">Traum der Nacht</label><textarea id="j-dream" maxlength="4000" placeholder="Bilder, Menschen, Orte, Farben …"></textarea></div>
+          <div><label for="j-sign">Zeichen und Begegnungen am Tag</label><textarea id="j-sign" maxlength="4000" placeholder="Was ist dir aufgefallen? Tiere, Worte, Zufälle …"></textarea></div>
+          <div><label for="j-card">Orakel oder Karte</label><input type="text" id="j-card" maxlength="200" placeholder="Gezogene Karte und ihre Botschaft"></div>
+          <div><label for="j-note">Gedanken zur Impulsfrage</label><textarea id="j-note" maxlength="4000"></textarea></div>
+          <div><label for="j-word">Mein Wort der Nacht</label><input type="text" id="j-word" maxlength="40" placeholder="Ein einziges Wort, das diese Nacht trägt"></div>
+        </div>
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend style="font-weight:700;margin-bottom:8px">Stimmung dieses Tages</legend>
+          <div class="dots" id="j-mood"></div>
+        </fieldset>
+        <p class="err" id="jf-err" role="alert"></p>
+        <div class="row">
+          <button class="btn pri" id="jf-save" type="submit">Nacht speichern</button>
+          <span class="mute small">Nur du siehst deine Einträge.</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band wishband" id="wishes" aria-labelledby="w-h">
+    <div class="in">
+      <h2 id="w-h">Die 13 Wünsche</h2>
+      <p class="lead" id="w-lead"></p>
+      <form id="wf" class="wishform" novalidate></form>
+      <div class="nav" id="wf-actions" style="margin-top:16px">
+        <button class="btn pri" id="wf-save" type="button">Wünsche versiegeln</button>
+        <span class="err" id="wf-err" role="alert"></span>
+      </div>
+      <div class="slips" id="slips"></div>
+      <div class="nav" style="margin-top:18px">
+        <button class="btn pri" id="burn" type="button" hidden>Einen Wunsch verbrennen</button>
+        <span class="mute small" id="burn-h"></span>
+      </div>
+      <div class="reveal" id="reveal" hidden>
+        <p class="small" style="font-family:var(--body);font-size:15px;margin-bottom:6px">Dein 13. Wunsch, um den du dich selbst kümmerst</p>
+        <p id="reveal-t"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wishband" aria-labelledby="mantra-h">
+    <div class="in">
+      <h2 id="mantra-h">Dein Jahresmantra</h2>
+      <p class="lead">Aus jeder Nacht ein Wort. Zusammen ergeben sie deinen persönlichen Leitsatz für das neue Jahr.</p>
+      <p class="mantra" id="mantra"></p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="m-h">
+    <div class="in">
+      <h2 id="m-h">Jahresspiegel</h2>
+      <p class="lead">Jede Nacht steht für einen Monat. Öffne die App am Monatsanfang, lies, was du in dieser Nacht notiert hast, und halte fest, wie es wirklich gekommen ist.</p>
+      <div class="months" id="months"></div>
+    </div>
+  </section>
+
+  <footer class="band">
+    <div class="in">Rauhnächte nach der verbreiteten Zählung: 1. Nacht 24./25. Dezember, 12. Nacht 4./5. Januar, Abschluss am 6. Januar.</div>
+  </footer>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const TONES = [["Erdentag",194.18,"erdet und verbindet mit dem Körper"],["Mond",210.42,"öffnet für Gefühl und Intuition"],["Sonne",126.22,"stärkt Lebenskraft und Mitte"],["Venus",221.23,"weitet das Herz"],["Jupiter",183.58,"schenkt Zuversicht und Fülle"],["Merkur",141.27,"klärt Gedanken und Worte"],["Neptun",211.44,"verbindet und lässt mitfühlen"],["Pluto",140.25,"begleitet Wandlung und Loslassen"],["Platonisches Jahr",172.06,"öffnet für Weisheit und Weite"],["Saturn",147.85,"gibt Struktur und Ausdauer"],["Uranus",207.36,"bringt Freiheit und Erneuerung"],["Erdjahr (OM)",136.10,"führt in Stille und Ganzheit"]];
+const NIGHTS = [
+  ["Wurzeln und Ursprung","Woher komme ich, und was trägt mich ins neue Jahr?","Wacholder: reinigt und schützt das Haus.","Zünde eine Kerze an und danke deinen Ahnen für eine Gabe, die du von ihnen hast."],
+  ["Vertrauen und Wahrnehmung","Wem und was darf ich mehr vertrauen, mir selbst eingeschlossen?","Salbei: klärt die Luft und den Kopf.","Geh ein paar Minuten in die Dunkelheit hinaus und lausche nur."],
+  ["Neubeginn und Kraft","Was will in mir neu beginnen?","Weihrauch: hebt die Stimmung, öffnet für Neues.","Schreib einen Satz auf, mit dem du neu beginnen willst, und leg ihn unters Kopfkissen."],
+  ["Herz und Wachstum","Was lässt mein Herz weit werden?","Rosenblüten: sanft und herzöffnend.","Schenk heute jemandem ein ehrliches, warmes Wort."],
+  ["Lebensfreude und Fülle","Wo ist in meinem Leben schon Fülle, die ich übersehe?","Lavendel: entspannt und erfreut.","Zähle zehn Dinge auf, für die du dankbar bist."],
+  ["Ordnung und Klärung","Was darf ich ordnen, klären oder abschliessen?","Beifuss: das alte Räucherkraut der Rauhnächte, für Klarheit.","Räume eine Schublade auf und gib weiter, was du nicht mehr brauchst."],
+  ["Beziehung und Ausgleich","Welche Beziehung braucht Pflege, Versöhnung oder Abstand?","Myrrhe: beruhigt und heilt.","Denk an einen Menschen und schick ihm in Gedanken einen guten Wunsch."],
+  ["Loslassen und Wandel","Was lasse ich im alten Jahr zurück?","Copal: hell, reinigend, für Übergänge.","Schreib auf, was gehen darf, und übergib den Zettel dem Feuer."],
+  ["Weisheit und Sinn","Welche Erfahrung des letzten Jahres war meine Lehrmeisterin?","Sandelholz: sammelt und vertieft.","Lies einen Text, der dich schon einmal berührt hat, langsam noch einmal."],
+  ["Ziele und Verantwortung","Wofür will ich in diesem Jahr Verantwortung übernehmen?","Fichtenharz: stärkt und erdet.","Formuliere ein Ziel in einem einzigen klaren Satz."],
+  ["Gemeinschaft und Freiheit","Wo will ich dazugehören, und wo brauche ich Freiheit?","Rosmarin: belebt und weckt den Geist.","Ruf jemanden an, an den du lange nicht gedacht hast."],
+  ["Stille und Vollendung","Was soll am Ende dieses Jahres vollendet sein?","Weihrauch und Myrrhe: die festliche Abschlussräucherung.","Sitz eine Weile in Stille und lass die zwölf Nächte an dir vorbeiziehen."]
+];
+
+/* ---------- Kalender ---------- */
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const nightStart = (Y, k) => new Date(Y, 11, 24 + k - 1); // Abend der Nacht k (1..12)
+function season() {
+  const t = new Date();
+  return t.getMonth() === 11 ? t.getFullYear() : t.getFullYear() - 1;
+}
+const Y = season();
+function currentNight() {
+  // Nacht k gilt vom Abend des Datums bis zum nächsten Nachmittag (Wechsel um 15 Uhr)
+  const t = new Date(); const s = new Date(t); if (t.getHours() < 15) s.setDate(s.getDate() - 1); s.setHours(0,0,0,0);
+  for (let k = 1; k <= 12; k++) if (+nightStart(Y, k) === +s) return k;
+  return s < nightStart(Y, 1) ? 0 : 13; // 0 = vorher, 13 = vorbei
+}
+const fmt = (d) => `${d.getDate()}.${d.getMonth() + 1}.`;
+const nightLabel = (k) => { const a = nightStart(Y, k), b = new Date(a); b.setDate(b.getDate() + 1); return `${a.getDate()}./${fmt(b)}`; };
+
+/* ---------- Speicher ---------- */
+const LS = "rauhnaechte.v1";
+const state = { docs: {}, mode: "local", sel: 1, dirty: false };
+let backend;
+const local = {
+  load() { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { return {}; } },
+  save() { try { localStorage.setItem(LS, JSON.stringify(state.docs)); } catch {} }
+};
+function useLocal() {
+  state.mode = "local"; state.docs = local.load();
+  backend = { async set(id, v) { state.docs[id] = v; local.save(); render(); } };
+  setMode("local", "Nur in diesem Browser gespeichert");
+  render();
+}
+function setMode(m, t) { $("st").dataset.m = m; $("st-t").textContent = t; }
+async function boot() {
+  useLocal();
+  const c = window.claude; if (!c || !c.use) return;
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([c.use("db"), c.use("user")]); } catch { return; }
+  if (!db || !user) return;
+  let id = null; try { id = await user.id(); } catch {}
+  if (!id) return;
+  const col = db.collection("data/users/" + id);
+  setMode("cloud", "Wird verbunden …");
+  const timer = setTimeout(() => { $("note").textContent = "Deine Einträge sind gerade nicht erreichbar. Sie erscheinen, sobald die Verbindung steht."; }, 10000);
+  backend = { async set(docId, v) { await col.doc(docId).set(v); } };
+  col.onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); $("note").textContent = ""; }
+    state.mode = "cloud";
+    const d = {}; snap.docs.forEach((x) => { d[x.id] = { ...x.data() }; });
+    state.docs = d;
+    setMode("cloud", "Privat in deinem Konto gespeichert");
+    render();
+  }, () => {
+    clearTimeout(timer);
+    $("note").textContent = "Die Verbindung ist abgebrochen. Neue Einträge landen vorerst in diesem Browser.";
+    useLocal();
+  });
+}
+const nid = (k) => `${Y}-n${k}`;
+const WID = `${Y}-wishes`;
+const mid = (k) => `${Y}-m${k}`;
+
+/* ---------- Kopf ---------- */
+function renderLead() {
+  const k = currentNight();
+  let h;
+  if (k === 0) {
+    const days = Math.round((nightStart(Y, 1) - today0()) / 864e5);
+    h = days <= 0 ? "Heute Abend beginnt die <b>1. Rauhnacht</b>. Sie steht für den Januar."
+      : `Noch <b>${days} ${days === 1 ? "Tag" : "Tage"}</b> bis zur ersten Rauhnacht am Abend des 24. Dezember.`;
+  } else if (k <= 12) h = `Heute ist die <b>${k}. Rauhnacht</b>. Sie steht für den ${MONTHS[k - 1]}.`;
+  else {
+    const t = new Date();
+    h = t.getMonth() === 0 && t.getDate() <= 6 ? "Die zwölf Nächte sind vorbei. Am 6. Januar öffnet sich dein 13. Wunsch."
+      : `Die Rauhnächte ${Y}/${String(Y + 1).slice(2)} liegen hinter dir. Schau im Jahresspiegel, was der ${MONTHS[new Date().getMonth()]} bringt.`;
+  }
+  $("lead").innerHTML = h;
+  $("prep-band").hidden = k !== 0;
+}
+let arcDrawn = false;
+function drawArc() {
+  const el = $("arc"); const W = Math.max(320, el.clientWidth); const narrow = W < 560;
+  const H = narrow ? 230 : 290, r = narrow ? 15 : 19, cx = W / 2, top = 40, bottom = H - (narrow ? 62 : 84);
+  const k = currentNight();
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  s += `<path d="M ${r + 8} ${bottom} Q ${cx} ${top - 40} ${W - r - 8} ${bottom}" fill="none" stroke="#43364f" stroke-width="1.5" stroke-dasharray="3 6"/>`;
+  for (let i = 1; i <= 12; i++) {
+    const t = (i - 1) / 11, x = (1 - t) ** 2 * (r + 8) + 2 * (1 - t) * t * cx + t ** 2 * (W - r - 8);
+    const y = (1 - t) ** 2 * bottom + 2 * (1 - t) * t * (top - 40) + t ** 2 * bottom;
+    const has = !!state.docs[nid(i)];
+    const cls = ["moon", i === k ? "now" : has ? "done" : "", i === state.sel ? "sel" : ""].join(" ");
+    s += `<g class="${cls}" data-k="${i}" tabindex="0" role="button" aria-label="${i}. Rauhnacht, ${nightLabel(i)}, ${MONTHS[i - 1]}${i === k ? ", heute" : ""}${has ? ", Eintrag vorhanden" : ""}">
+      <circle class="r" cx="${x}" cy="${y}" r="${r + 6}"/><circle class="o" cx="${x}" cy="${y}" r="${r}"/>
+      <text class="n" x="${x}" y="${y + 5}">${i}</text>
+      <text x="${x}" y="${y + r + 20}">${MONTHS[i - 1].slice(0, 3)}</text>
+      ${narrow ? "" : `<text x="${x}" y="${y + r + 37}" style="font-size:12px">${nightLabel(i)}</text>`}</g>`;
+  }
+  s += `<text x="${cx}" y="${H - 6}" text-anchor="middle" style="fill:var(--mute);font:500 14px var(--body)">Mitte Bogen: Silvester, die 8. Nacht</text></svg>`;
+  el.innerHTML = s;
+}
+$("arc").addEventListener("click", (e) => { const g = e.target.closest(".moon"); if (g) select(+g.dataset.k); });
+$("arc").addEventListener("keydown", (e) => { const g = e.target.closest(".moon"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(+g.dataset.k); } });
+const arcRO = new ResizeObserver(() => drawArc()); arcRO.observe($("arc"));
+
+/* ---------- Nacht ---------- */
+function select(k, scroll) {
+  if (state.dirty && k !== state.sel) saveJournal(true);
+  state.sel = Math.min(12, Math.max(1, k));
+  renderNight(); fillJournal(); drawArc(); renderBurn();
+}
+function renderNight() {
+  const k = state.sel, n = NIGHTS[k - 1], cur = currentNight();
+  $("n-kicker").textContent = `${k}. Rauhnacht · ${nightLabel(k)} · steht für den ${MONTHS[k - 1]}${k === cur ? " · heute" : ""}`;
+  $("n-title").textContent = n[0];
+  $("n-q").textContent = n[1];
+  $("n-smoke").textContent = n[2];
+  $("n-rite").textContent = n[3];
+  const tn = TONES[k - 1]; $("n-tone").textContent = `${tn[0]}, ${tn[1].toFixed(2).replace(".", ",")} Hz: ${tn[2]}.`;
+  $("tone-name").textContent = `Planetenton ${tn[0]}`;
+  $("prev").disabled = k === 1; $("next").disabled = k === 12;
+  $("jf-h").textContent = `Tagebuch der ${k}. Nacht`;
+}
+$("prev").addEventListener("click", () => select(state.sel - 1));
+$("next").addEventListener("click", () => select(state.sel + 1));
+
+/* ---------- Tagebuch ---------- */
+$("j-mood").innerHTML = ["schwer","gedämpft","ruhig","hell","strahlend"].map((w, i) => `<input type="radio" name="mood" id="mood-${i + 1}" value="${i + 1}"><label for="mood-${i + 1}" title="${w}">${i + 1}</label>`).join("") + `<span class="mute small">1 schwer bis 5 strahlend</span>`;
+const JF = ["dream","sign","card","note","word"];
+function fillJournal() {
+  const d = state.docs[nid(state.sel)] || {};
+  JF.forEach((f) => { $("j-" + f).value = d[f] || ""; });
+  document.querySelectorAll('input[name=mood]').forEach((r) => { r.checked = Number(r.value) === d.mood; });
+  $("jf-saved").textContent = d.ts ? "Gespeichert am " + new Date(d.ts).toLocaleString("de-CH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  $("jf-err").textContent = ""; state.dirty = false;
+}
+$("jf").addEventListener("input", () => { state.dirty = true; $("jf-saved").textContent = "Nicht gespeichert"; });
+async function saveJournal(quiet) {
+  const m = document.querySelector('input[name=mood]:checked');
+  const v = { night: state.sel, mood: m ? Number(m.value) : null, ts: Date.now() };
+  JF.forEach((f) => { v[f] = $("j-" + f).value.trim().slice(0, f === "word" ? 40 : 4000); });
+  try {
+    await backend.set(nid(state.sel), v); state.dirty = false;
+    if (!quiet) toast(`${state.sel}. Nacht gespeichert.`);
+  } catch { $("jf-err").textContent = "Speichern hat nicht geklappt. Prüf die Verbindung und versuch es nochmals."; }
+}
+$("jf").addEventListener("submit", (e) => { e.preventDefault(); saveJournal(false); });
+
+/* ---------- Wünsche ---------- */
+$("wf").innerHTML = Array.from({ length: 13 }, (_, i) => `<div><span>${i + 1}</span><input type="text" id="w${i}" maxlength="300" aria-label="Wunsch ${i + 1}"></div>`).join("");
+function wishes() { return state.docs[WID]; }
+function renderWishes() {
+  const w = wishes(), sealed = !!(w && w.sealed);
+  $("wf").hidden = sealed; $("wf-actions").hidden = sealed;
+  $("w-lead").textContent = sealed
+    ? "Deine Wünsche sind versiegelt. In jeder Rauhnacht übergibst du einen davon ungelesen dem Feuer. Verbrannte Wünsche werden endgültig gelöscht. Um den letzten kümmerst du dich im neuen Jahr selbst."
+    : "Schreib 13 Herzenswünsche auf, positiv und in der Gegenwart, etwa »Ich lebe in einem Zuhause, das mich nährt«. Nach dem Versiegeln siehst du sie nicht mehr.";
+  const slips = $("slips");
+  if (!sealed) { slips.innerHTML = ""; $("reveal").hidden = true; return; }
+  const list = w.list || [];
+  const burned = list.filter((x) => x.b).length;
+  const open = new Date() >= new Date(Y + 1, 0, 6) || burned >= 12;
+  slips.innerHTML = list.map((x, i) => x.b
+    ? `<div class="slip gone">${x.b}. Nacht</div>`
+    : `<div class="slip${open ? " last" : ""}" data-i="${i}">✶</div>`).join("");
+  const left = list.find((x) => !x.b);
+  $("reveal").hidden = !(open && left);
+  if (open && left) $("reveal-t").textContent = left.t;
+  renderBurn();
+}
+function renderBurn() {
+  const w = wishes(); const btn = $("burn");
+  if (!w || !w.sealed) { btn.hidden = true; $("burn-h").textContent = ""; return; }
+  const k = state.sel, cur = currentNight(), list = w.list || [];
+  const done = list.some((x) => x.b === k), left = list.filter((x) => !x.b).length;
+  btn.hidden = false;
+  btn.textContent = `Wunsch der ${k}. Nacht verbrennen`;
+  let why = "";
+  if (done) why = `Für die ${k}. Nacht ist schon ein Wunsch verbrannt.`;
+  else if (cur === 0 || (cur <= 12 && k > cur)) why = `Die ${k}. Nacht ist noch nicht da.`;
+  else if (left <= 1) why = "Der letzte Wunsch bleibt bei dir.";
+  btn.disabled = !!why;
+  $("burn-h").textContent = why || `${left} Wünsche liegen noch bereit. Einer wird zufällig gezogen.`;
+}
+$("wf-save").addEventListener("click", async () => {
+  const vals = Array.from({ length: 13 }, (_, i) => $("w" + i).value.trim());
+  if (vals.some((v) => !v)) { $("wf-err").textContent = `Noch ${vals.filter((v) => !v).length} Wünsche offen. Es braucht alle 13.`; return; }
+  $("wf-err").textContent = "";
+  try { await backend.set(WID, { sealed: true, ts: Date.now(), list: vals.map((t) => ({ t, b: 0 })) }); vals.forEach((_, i) => { $("w" + i).value = ""; }); toast("Versiegelt. Ab jetzt bleiben deine Wünsche verborgen."); }
+  catch { $("wf-err").textContent = "Speichern hat nicht geklappt. Versuch es nochmals."; }
+});
+$("burn").addEventListener("click", async () => {
+  const w = wishes(); if (!w) return;
+  const list = (w.list || []).map((x) => ({ ...x }));
+  const idx = list.map((x, i) => (x.b ? -1 : i)).filter((i) => i >= 0);
+  if (idx.length <= 1) return;
+  const pick = idx[Math.floor(Math.random() * idx.length)];
+  const k = state.sel;
+  $("burn").disabled = true;
+  const slip = $("slips").querySelector(`[data-i="${pick}"]`);
+  if (slip && !matchMedia("(prefers-reduced-motion: reduce)").matches) { slip.classList.add("burning"); await new Promise((r) => setTimeout(r, 2400)); }
+  list[pick] = { t: "", b: k };
+  try { await backend.set(WID, { ...w, list }); strike(); toast("Der Wunsch ist dem Feuer übergeben. Möge er sich erfüllen."); }
+  catch { toast("Das hat nicht geklappt. Versuch es nochmals."); renderWishes(); }
+});
+
+/* ---------- Jahresspiegel ---------- */
+function renderMonths() {
+  const t = new Date(); const curM = t.getFullYear() === Y + 1 ? t.getMonth() + 1 : 0;
+  $("months").innerHTML = NIGHTS.map((n, i) => {
+    const k = i + 1, d = state.docs[nid(k)] || {}, m = state.docs[mid(k)] || {};
+    const ex = [d.dream && "Traum: " + d.dream, d.card && "Karte: " + d.card, d.sign && "Zeichen: " + d.sign, d.note].filter(Boolean).join("\n");
+    return `<div class="mon${k === curM ? " cur" : ""}">
+      ${k === curM ? '<span class="tag">Dieser Monat</span>' : ""}
+      <h3>${MONTHS[i]}<small>${k}. Nacht · ${esc(n[0])}</small></h3>
+      ${d.word ? `<p style="font-family:var(--disp);font-size:24px;color:var(--frost)">${esc(d.word)}</p>` : ""}
+      ${d.mood ? `<div class="bar" title="Stimmung ${d.mood} von 5"><i style="width:${d.mood * 20}%"></i></div>` : ""}
+      <p class="ex${ex ? "" : " mute"}">${ex ? esc(ex.length > 320 ? ex.slice(0, 320) + " …" : ex) : "Noch nichts notiert."}</p>
+      <label for="mr-${k}" style="margin:4px 0 0">Wie ist es wirklich gekommen?</label>
+      <textarea id="mr-${k}" data-k="${k}" maxlength="2000" placeholder="Im ${MONTHS[i]} ${Y + 1} ausfüllen">${esc(m.text || "")}</textarea>
+      <button class="btn" type="button" data-save="${k}">Speichern</button>
+    </div>`;
+  }).join("");
+}
+$("months").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-save]"); if (!b) return;
+  const k = +b.dataset.save;
+  try { await backend.set(mid(k), { text: $("mr-" + k).value.trim().slice(0, 2000), ts: Date.now() }); toast(`${MONTHS[k - 1]} gespeichert.`); }
+  catch { toast("Speichern hat nicht geklappt."); }
+});
+
+/* ---------- Klangschale ---------- */
+let actx = null;
+function strike() {
+  const bowl = $("bowl"); bowl.classList.remove("ring"); void bowl.offsetWidth; bowl.classList.add("ring");
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime, master = actx.createGain();
+    master.gain.setValueAtTime(0.0001, t); master.gain.exponentialRampToValueAtTime(0.45, t + 0.015); master.gain.exponentialRampToValueAtTime(0.0001, t + 10);
+    master.connect(actx.destination);
+    [[1, 1, 10], [2.71, 0.45, 7], [5.15, 0.2, 4.5], [8.4, 0.08, 2.5]].forEach(([ratio, amp, dur]) => {
+      [0, 1].forEach((j) => {
+        const o = actx.createOscillator(); o.type = "sine"; o.frequency.value = TONES[state.sel - 1][1] * ratio * (j ? 1.0035 : 1);
+        const g = actx.createGain(); g.gain.setValueAtTime(amp * 0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.1);
+      });
+    });
+  } catch {}
+}
+const T = { planned: 600, rem: 600, run: false, end: 0, iv: 0 };
+$("presets").innerHTML = [5, 10, 15, 20].map((m) => `<button type="button" class="chip" data-m="${m}" aria-pressed="false">${m} min</button>`).join("");
+function drawT() {
+  const s = Math.ceil(T.rem); $("time").textContent = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+  const started = T.rem < T.planned;
+  $("t-go").textContent = T.run ? "Pause" : started && T.rem > 0 ? "Weiter" : "Starten";
+  $("t-reset").disabled = !started;
+  $("tstate").textContent = T.run ? "Atme ruhig und lausche" : T.rem <= 0 ? "Die Stille ist vollendet" : started ? "Pausiert" : "Bereit für die Stille";
+  document.querySelectorAll("#presets .chip").forEach((b) => { b.setAttribute("aria-pressed", String(+b.dataset.m * 60 === T.planned)); b.disabled = T.run || started; });
+}
+$("presets").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b || b.disabled) return; T.planned = T.rem = +b.dataset.m * 60; drawT(); });
+function tick() { T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); if (T.rem <= 0) { clearInterval(T.iv); T.run = false; strike(); drawT(); toast("Die Zeit ist um. Magst du ins Tagebuch schreiben?"); } }
+$("t-go").addEventListener("click", () => {
+  if (T.run) { T.run = false; clearInterval(T.iv); T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); return; }
+  if (T.rem <= 0) T.rem = T.planned;
+  if (T.rem >= T.planned) strike();
+  T.run = true; T.end = Date.now() + T.rem * 1000; clearInterval(T.iv); T.iv = setInterval(tick, 250); drawT();
+});
+$("t-reset").addEventListener("click", () => { clearInterval(T.iv); T.run = false; T.rem = T.planned; drawT(); });
+$("strike").addEventListener("click", strike);
+
+/* ---------- Gesamt ---------- */
+function renderMantra() {
+  $("mantra").innerHTML = NIGHTS.map((_, i) => { const w = (state.docs[nid(i + 1)] || {}).word; return w ? `<b>${esc(w)}</b>` : `<span title="${i + 1}. Nacht">·</span>`; }).join("");
+}
+function render() {
+  renderLead(); renderMantra(); drawArc(); renderWishes(); renderMonths(); renderBurn();
+  if (!state.dirty) fillJournal();
+}
+let toastT = 0;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
+
+const cn = currentNight();
+state.sel = cn >= 1 && cn <= 12 ? cn : cn === 13 ? Math.min(12, new Date().getMonth() + 1) : 1;
+renderNight(); drawT(); boot();
+}
+</script>
+</body>
+</html>
