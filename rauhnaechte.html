@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rauhnächte</title>
-<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
+<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer mit sanfter Hintergrundmusik, drei spirituelle Kartensets zum Ziehen und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap">
@@ -120,13 +120,38 @@ textarea:focus,input:focus{outline:2px solid var(--frost);outline-offset:0;borde
 .mantra{font-family:var(--disp);font-size:clamp(28px,4.6vw,46px);line-height:1.2;margin-top:18px;display:flex;flex-wrap:wrap;gap:4px 18px}
 .mantra span{color:var(--line)}
 .mantra b{font-weight:600;color:var(--ink)}
+.music{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.tog{display:flex;align-items:center;gap:10px;margin:0;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--frost)}
+.vol{display:flex;align-items:center;gap:12px}
+.vol label{margin:0;font-weight:500;font-size:15px}
+.vol input{flex:1;accent-color:var(--frost);min-height:44px}
+.cardband{background:var(--deep)}
+.draw{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+@media(max-width:640px){.draw{grid-template-columns:minmax(0,1fr)}.stack{max-width:220px;justify-self:center}}
+.stack{position:relative;aspect-ratio:2/3;width:100%;border:0;background:none;padding:0}
+.stack .back{position:absolute;inset:0;border-radius:16px;border:2px solid #c9a35c;background:radial-gradient(circle at 50% 42%,#3d2c4e 0 22%,transparent 23%),repeating-conic-gradient(from 0deg at 50% 42%,#2a1f36 0 10deg,#33263f 10deg 20deg);box-shadow:0 8px 0 #0007;display:grid;place-items:center}
+.stack .back:nth-child(1){transform:rotate(-6deg) translate(-8px,4px)}
+.stack .back:nth-child(2){transform:rotate(4deg) translate(6px,2px)}
+.stack .back b{font-family:var(--disp);font-size:22px;color:#e6c98c;text-align:center;padding:0 14px;margin-top:62%}
+.stack:hover .back:nth-child(3){transform:translateY(-6px)}
+.stack.pull .back:nth-child(3){animation:pull .9s ease-in forwards}
+@keyframes pull{to{transform:translate(40%,-12%) rotate(8deg);opacity:0}}
+.oracle{min-height:200px}
+#oracle-card{background:#efe6d8;color:#2b1f2f;border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:10px;animation:show .7s ease-out}
+#oracle-card .kicker{color:#7a4f8a}
+#oracle-card h3{font-size:clamp(32px,4vw,42px)}
+#oracle-card .fact{background:#e2d6c4}
+#oracle-card .fact b{color:#5b4a52}
+#oracle-card .btn{color:#2b1f2f;border-color:#c7b8a4}
+@keyframes show{from{opacity:0;transform:translateY(10px)}}
 .prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
 .prep div{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
 .prep b{display:block;font-family:var(--disp);font-size:22px;margin-bottom:4px}
 footer{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
 </style>
 </head>
 <body>
@@ -198,7 +223,35 @@ footer{color:var(--mute);font-size:14px}
           <button class="btn" id="t-reset" type="button" disabled>Zurück</button>
           <button class="btn ghost" id="strike" type="button">Nur anschlagen</button>
         </div>
+        <div class="music">
+          <label class="tog"><input type="checkbox" id="m-on" checked> Sanfte Musik im Hintergrund</label>
+          <div class="chips" id="m-style" role="group" aria-label="Musik"></div>
+          <div class="vol"><label for="m-vol">Lautstärke</label><input type="range" id="m-vol" min="0" max="100" value="45"></div>
+          <button class="btn ghost" id="m-only" type="button">Nur Musik anhören</button>
+          <p class="mute small">Die Musik klingt im Ton der Nacht und blendet am Ende sanft aus. Auf dem iPhone den Lautlos-Schalter ausschalten.</p>
+        </div>
       </article>
+    </div>
+  </section>
+
+  <section class="band cardband" aria-labelledby="c-h">
+    <div class="in">
+      <h2 id="c-h">Karte der Nacht</h2>
+      <p class="lead">Wähle ein Kartenset, atme einmal tief durch und tippe auf den Stapel. Die Karte wird im Tagebuch dieser Nacht festgehalten.</p>
+      <div class="chips" id="decks" role="group" aria-label="Kartenset" style="margin-top:18px"></div>
+      <div class="draw">
+        <button class="stack" id="stack" type="button" aria-label="Karte ziehen"><span class="back"></span><span class="back"></span><span class="back"><b id="stack-t"></b></span></button>
+        <div class="oracle" id="oracle" aria-live="polite">
+          <p class="mute" id="oracle-empty">Noch keine Karte für diese Nacht.</p>
+          <div id="oracle-card" hidden>
+            <p class="kicker" id="o-set"></p>
+            <h3 id="o-name"></h3>
+            <p class="q" id="o-msg"></p>
+            <div class="fact"><b>Impuls für heute</b><span id="o-imp"></span></div>
+            <button class="btn ghost" id="redraw" type="button" style="margin-top:14px">Neue Karte ziehen</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -313,14 +366,14 @@ const nightLabel = (k) => { const a = nightStart(Y, k), b = new Date(a); b.setDa
 
 /* ---------- Speicher ---------- */
 const LS = "rauhnaechte.v1";
-const state = { docs: {}, mode: "local", sel: 1, dirty: false };
+const state = { docs: {}, mode: "local", sel: 1, dirty: false, loaded: true };
 let backend;
 const local = {
   load() { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { return {}; } },
   save() { try { localStorage.setItem(LS, JSON.stringify(state.docs)); } catch {} }
 };
 function useLocal() {
-  state.mode = "local"; state.docs = local.load();
+  state.mode = "local"; state.docs = local.load(); state.loaded = true;
   backend = { async set(id, v) { state.docs[id] = v; local.save(); render(); } };
   setMode("local", "Nur in diesem Browser gespeichert");
   render();
@@ -338,9 +391,10 @@ async function boot() {
   setMode("cloud", "Wird verbunden …");
   const timer = setTimeout(() => { $("note").textContent = "Deine Einträge sind gerade nicht erreichbar. Sie erscheinen, sobald die Verbindung steht."; }, 10000);
   backend = { async set(docId, v) { await col.doc(docId).set(v); } };
+  state.loaded = false;
   col.onSnapshot((snap) => {
     if (!snap.metadata.fromCache) { clearTimeout(timer); $("note").textContent = ""; }
-    state.mode = "cloud";
+    state.mode = "cloud"; if (!snap.metadata.fromCache) state.loaded = true;
     const d = {}; snap.docs.forEach((x) => { d[x.id] = { ...x.data() }; });
     state.docs = d;
     setMode("cloud", "Privat in deinem Konto gespeichert");
@@ -401,7 +455,7 @@ const arcRO = new ResizeObserver(() => drawArc()); arcRO.observe($("arc"));
 function select(k, scroll) {
   if (state.dirty && k !== state.sel) saveJournal(true);
   state.sel = Math.min(12, Math.max(1, k));
-  renderNight(); fillJournal(); drawArc(); renderBurn();
+  renderNight(); fillJournal(); drawArc(); renderBurn(); renderCard();
 }
 function renderNight() {
   const k = state.sel, n = NIGHTS[k - 1], cur = currentNight();
@@ -430,6 +484,7 @@ function fillJournal() {
 }
 $("jf").addEventListener("input", () => { state.dirty = true; $("jf-saved").textContent = "Nicht gespeichert"; });
 async function saveJournal(quiet) {
+  if (!state.loaded) { $("jf-err").textContent = "Deine Einträge werden noch geladen. Versuch es gleich nochmals."; return; }
   const m = document.querySelector('input[name=mood]:checked');
   const v = { night: state.sel, mood: m ? Number(m.value) : null, ts: Date.now() };
   JF.forEach((f) => { v[f] = $("j-" + f).value.trim().slice(0, f === "word" ? 40 : 4000); });
@@ -553,15 +608,177 @@ function drawT() {
   document.querySelectorAll("#presets .chip").forEach((b) => { b.setAttribute("aria-pressed", String(+b.dataset.m * 60 === T.planned)); b.disabled = T.run || started; });
 }
 $("presets").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b || b.disabled) return; T.planned = T.rem = +b.dataset.m * 60; drawT(); });
-function tick() { T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); if (T.rem <= 0) { clearInterval(T.iv); T.run = false; strike(); drawT(); toast("Die Zeit ist um. Magst du ins Tagebuch schreiben?"); } }
+function tick() { T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); if (T.rem <= 0) { clearInterval(T.iv); T.run = false; musicStop(6); strike(); drawT(); toast("Die Zeit ist um. Magst du ins Tagebuch schreiben?"); } }
 $("t-go").addEventListener("click", () => {
-  if (T.run) { T.run = false; clearInterval(T.iv); T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); return; }
+  if (T.run) { T.run = false; clearInterval(T.iv); musicStop(2); T.rem = Math.max(0, (T.end - Date.now()) / 1000); drawT(); return; }
   if (T.rem <= 0) T.rem = T.planned;
   if (T.rem >= T.planned) strike();
+  musicStart();
   T.run = true; T.end = Date.now() + T.rem * 1000; clearInterval(T.iv); T.iv = setInterval(tick, 250); drawT();
 });
-$("t-reset").addEventListener("click", () => { clearInterval(T.iv); T.run = false; T.rem = T.planned; drawT(); });
+$("t-reset").addEventListener("click", () => { clearInterval(T.iv); T.run = false; musicStop(2); T.rem = T.planned; drawT(); });
 $("strike").addEventListener("click", strike);
+
+/* ---------- Hintergrundmusik (im Browser erzeugt) ---------- */
+const STYLES = [["teppich","Klangteppich"],["sphaere","Sphärenklang"],["wind","Windspiel"]];
+let mStyle = "teppich";
+try { mStyle = localStorage.getItem("rauhnaechte.music") || "teppich"; } catch {}
+$("m-style").innerHTML = STYLES.map(([k, n]) => `<button type="button" class="chip" data-s="${k}" aria-pressed="${k === mStyle}">${n}</button>`).join("");
+const M = { out: null, osc: [], to: 0, on: false };
+const mVol = () => (Number($("m-vol").value) / 100) * 0.35;
+function musicStart() {
+  if (M.on || !$("m-on").checked) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+  } catch { return; }
+  const t = actx.currentTime, f = TONES[state.sel - 1][1];
+  const out = actx.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(mVol(), t + 5);
+  const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
+  lp.connect(out).connect(actx.destination);
+  M.out = out; M.osc = []; M.on = true;
+  if (mStyle !== "wind") {
+    const voices = mStyle === "sphaere" ? [[0.5, .22], [1, .16], [1.5, .1], [2, .05], [2.5, .03]] : [[0.5, .26], [0.75, .12], [1, .14], [1.5, .07]];
+    voices.forEach(([ratio, amp], i) => {
+      [0, 1].forEach((j) => {
+        const o = actx.createOscillator(); o.type = mStyle === "sphaere" ? "triangle" : "sine";
+        o.frequency.value = f * ratio * (j ? 1.004 : 0.998);
+        const g = actx.createGain(); g.gain.value = amp * 0.5;
+        const lfo = actx.createOscillator(); lfo.frequency.value = 0.04 + i * 0.023 + j * 0.011;
+        const lg = actx.createGain(); lg.gain.value = amp * 0.4;
+        lfo.connect(lg).connect(g.gain);
+        o.connect(g).connect(lp); o.start(t); lfo.start(t);
+        M.osc.push(o, lfo);
+      });
+    });
+  }
+  if (mStyle !== "sphaere") {
+    const scale = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4];
+    const chime = () => {
+      if (!M.on) return;
+      const n = actx.currentTime, fr = f * 2 * scale[Math.floor(Math.random() * scale.length)];
+      [1, 2.76].forEach((h, i) => {
+        const o = actx.createOscillator(); o.type = "sine"; o.frequency.value = fr * h;
+        const g = actx.createGain(); const a = (mStyle === "wind" ? .16 : .08) / (i * 3 + 1);
+        g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(a, n + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, n + 7);
+        o.connect(g).connect(lp); o.start(n); o.stop(n + 7.2);
+      });
+      M.to = setTimeout(chime, (mStyle === "wind" ? 2500 : 5000) + Math.random() * (mStyle === "wind" ? 5000 : 9000));
+    };
+    M.to = setTimeout(chime, 1800);
+  }
+  $("m-only").textContent = "Musik ausblenden";
+}
+function musicStop(fade = 4) {
+  if (!M.on) return;
+  M.on = false; clearTimeout(M.to);
+  const t = actx.currentTime, out = M.out, osc = M.osc;
+  out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0.0001, t + fade);
+  osc.forEach((o) => { try { o.stop(t + fade + 0.2); } catch {} });
+  setTimeout(() => { try { out.disconnect(); } catch {} }, (fade + 8) * 1000);
+  $("m-only").textContent = "Nur Musik anhören";
+}
+$("m-style").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  mStyle = b.dataset.s; try { localStorage.setItem("rauhnaechte.music", mStyle); } catch {}
+  document.querySelectorAll("#m-style .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+  if (M.on) { musicStop(1.5); setTimeout(musicStart, 300); }
+});
+$("m-vol").addEventListener("input", () => { if (M.on && M.out) M.out.gain.setTargetAtTime(mVol(), actx.currentTime, 0.3); });
+$("m-on").addEventListener("change", () => { if (!$("m-on").checked) musicStop(2); else if (T.run) musicStart(); });
+$("m-only").addEventListener("click", () => { if (M.on) musicStop(3); else { $("m-on").checked = true; musicStart(); } });
+
+/* ---------- Kartensets ---------- */
+const DECKS = {
+  seele: ["Seelenbotschaften", [
+    ["Vertrauen","Du musst den ganzen Weg nicht sehen. Der nächste Schritt genügt.","Tu heute eine Sache, ohne ihr Ergebnis zu kontrollieren."],
+    ["Stille","In der Stille hörst du, was im Lärm verloren geht.","Gönn dir heute zehn Minuten ohne Ton und ohne Bildschirm."],
+    ["Loslassen","Was du festhältst, hält auch dich. Öffne die Hand.","Schreib auf, was du heute nicht mehr tragen willst."],
+    ["Neubeginn","Jeder Morgen ist eine Einladung. Du darfst neu anfangen, auch mitten im Leben.","Beginne heute etwas Kleines, das dir Freude macht."],
+    ["Selbstliebe","Du bist nicht erst liebenswert, wenn du fertig bist.","Sprich heute einmal so freundlich mit dir wie mit einer guten Freundin."],
+    ["Fülle","Es ist schon mehr da, als du gerade siehst.","Zähle am Abend fünf Geschenke dieses Tages."],
+    ["Intuition","Deine innere Stimme spricht leise. Sie hat sich selten geirrt.","Folge heute einmal deinem ersten Impuls."],
+    ["Geduld","Was wachsen will, braucht seine Zeit. Auch du.","Lass heute etwas unfertig, ohne dich zu tadeln."],
+    ["Mut","Mut heisst nicht, keine Angst zu haben. Es heisst, trotzdem zu gehen.","Sag heute etwas, das du schon lange sagen wolltest."],
+    ["Dankbarkeit","Dankbarkeit verwandelt, was du hast, in genug.","Bedanke dich heute bei jemandem ausdrücklich."],
+    ["Heilung","Heilung geschieht oft leise, Schicht um Schicht.","Gönn deinem Körper heute etwas Wohltuendes, etwa Wärme, Klang oder Ruhe."],
+    ["Klarheit","Wenn sich das Wasser beruhigt, wird es klar.","Triff heute eine Entscheidung, die du aufgeschoben hast."],
+    ["Verbundenheit","Du bist nie so allein, wie es sich manchmal anfühlt.","Melde dich heute bei einem Menschen, der dir guttut."],
+    ["Freude","Freude ist kein Luxus, sie ist Nahrung für die Seele.","Tu heute etwas nur, weil es dir Spass macht."],
+    ["Wandlung","Was endet, macht Platz für das, was kommen will.","Räume heute einen Ort auf, innen oder aussen."],
+    ["Licht","Auch in der längsten Nacht trägst du ein Licht in dir.","Zünde heute bewusst eine Kerze an und schau ihr eine Weile zu."]
+  ]],
+  tiere: ["Krafttiere", [
+    ["Hirsch","Sanftheit ist eine Kraft. Geh deinen Weg mit Anmut.","Begegne heute einer schwierigen Situation besonders sanft."],
+    ["Eule","Du siehst im Dunkeln, was andere übersehen.","Achte heute auf das, was zwischen den Zeilen gesagt wird."],
+    ["Bär","Es ist Zeit für Rückzug. In der Höhle sammelt sich neue Kraft.","Sag heute einmal Nein, um Ja zu dir zu sagen."],
+    ["Wolf","Vertraue deinem Instinkt und deinem Rudel.","Frag heute jemanden um Rat, dem du vertraust."],
+    ["Rabe","Der Bote zwischen den Welten bringt dir eine Botschaft.","Achte heute auf Zeichen und notiere sie im Tagebuch."],
+    ["Schmetterling","Wandlung ist kein Verlust. Du wirst, wer du bist.","Erlaube dir heute, anders zu sein als gestern."],
+    ["Adler","Steig auf und betrachte dein Leben von oben.","Schau heute auf ein Problem, als wärst du eine weise Beobachterin."],
+    ["Fuchs","Klugheit und Leichtigkeit öffnen dir Türen.","Löse heute etwas auf eine spielerische Art."],
+    ["Hase","Neue Ideen wollen geboren werden. Sei bereit, wenn sie kommen.","Schreib heute jeden Einfall auf, auch den verrücktesten."],
+    ["Schwan","Deine innere Schönheit will gesehen werden.","Nimm heute ein Kompliment einfach an."],
+    ["Schildkröte","Langsam ist auch ein Tempo, und es trägt weit.","Tu heute alles eine Spur langsamer."],
+    ["Pferd","Freiheit ruft. Was hält dich noch am Zügel?","Beweg dich heute draussen, so frei, wie es geht."],
+    ["Delfin","Atme, spiele, verbinde dich. Das Leben will leicht sein.","Atme heute dreimal tief, bevor du antwortest."],
+    ["Biene","Gemeinsam entsteht Süsse. Dein Beitrag zählt.","Hilf heute jemandem, ohne dass er darum bittet."]
+  ]],
+  natur: ["Elemente und Natur", [
+    ["Feuer","Was in dir brennt, will Ausdruck finden.","Übergib heute einen Zettel mit Altem dem Feuer."],
+    ["Wasser","Lass fliessen, was fliessen will. Gefühle sind Wellen, keine Mauern.","Trink heute bewusst ein Glas Wasser und spür es in dir."],
+    ["Erde","Du bist getragen. Spür den Boden unter dir.","Stell dich heute barfuss hin und atme in die Füsse."],
+    ["Luft","Ein neuer Gedanke kann alles verändern.","Öffne heute das Fenster und lass frische Luft herein."],
+    ["Mond","Alles hat seinen Rhythmus, auch du.","Leg heute früher ins Bett und lausche deinem Atem."],
+    ["Sonne","Dein Licht wärmt andere, mehr als du ahnst.","Schenk heute jemandem ein ehrliches Lächeln."],
+    ["Schnee","Die Welt wird still und weiss. Raum für Neues entsteht.","Lass heute einen Abend leer, ohne Plan."],
+    ["Baum","Tiefe Wurzeln, weite Krone. Halt und Wachstum gehören zusammen.","Lehn dich heute an einen Baum oder denk an einen, der dir lieb ist."],
+    ["Berg","Ruhe und Beständigkeit. Stürme kommen und gehen, der Berg bleibt.","Sitz heute fünf Minuten aufrecht wie ein Berg."],
+    ["Quelle","Aus der Tiefe sprudelt, was dich nährt.","Frag dich heute: Was gibt mir Kraft?"],
+    ["Sternenhimmel","Du bist Teil von etwas Grossem.","Nimm dir heute einen Moment für das Staunen."],
+    ["Samen","Im Dunkeln keimt, was im Frühling blüht.","Schreib heute eine Absicht auf und bewahre sie gut auf."]
+  ]]
+};
+let deck = "seele";
+try { deck = localStorage.getItem("rauhnaechte.deck") || "seele"; if (!DECKS[deck]) deck = "seele"; } catch {}
+function renderDecks() {
+  $("decks").innerHTML = Object.entries(DECKS).map(([k, [n]]) => `<button type="button" class="chip" data-d="${k}" aria-pressed="${k === deck}">${n}</button>`).join("");
+  $("stack-t").textContent = DECKS[deck][0];
+}
+function findCard(txt) {
+  for (const [k, [setName, cards]] of Object.entries(DECKS)) for (const c of cards) if (txt === `${c[0]} (${setName})`) return [setName, c];
+  return null;
+}
+function renderCard() {
+  const d = state.docs[nid(state.sel)] || {};
+  const txt = state.dirty ? $("j-card").value.trim() : (d.card || "");
+  const hit = findCard(txt);
+  $("oracle-empty").hidden = !!hit; $("oracle-card").hidden = !hit;
+  $("oracle-empty").textContent = txt && !hit ? `Deine Karte dieser Nacht: ${txt}` : "Noch keine Karte für diese Nacht.";
+  if (!hit) return;
+  $("o-set").textContent = `${hit[0]} · ${state.sel}. Nacht`;
+  $("o-name").textContent = hit[1][0]; $("o-msg").textContent = hit[1][1]; $("o-imp").textContent = hit[1][2];
+}
+async function draw() {
+  if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
+  const [setName, cards] = DECKS[deck];
+  const c = cards[Math.floor(Math.random() * cards.length)];
+  const st = $("stack");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { st.classList.remove("pull"); void st.offsetWidth; st.classList.add("pull"); await new Promise((r) => setTimeout(r, 900)); }
+  st.classList.remove("pull");
+  $("j-card").value = `${c[0]} (${setName})`;
+  state.dirty = true; renderCard();
+  await saveJournal(true);
+  toast(`Deine Karte: ${c[0]}`);
+}
+$("decks").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  deck = b.dataset.d; try { localStorage.setItem("rauhnaechte.deck", deck); } catch {}
+  renderDecks();
+});
+$("stack").addEventListener("click", draw);
+$("redraw").addEventListener("click", draw);
+renderDecks();
 
 /* ---------- Gesamt ---------- */
 function renderMantra() {
@@ -570,6 +787,7 @@ function renderMantra() {
 function render() {
   renderLead(); renderMantra(); drawArc(); renderWishes(); renderMonths(); renderBurn();
   if (!state.dirty) fillJournal();
+  renderCard();
 }
 let toastT = 0;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
