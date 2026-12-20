@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rauhnächte</title>
-<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer mit sanfter Entspannungsmusik oder eigenen gespeicherten Klängen, binauralen Schwebungen und Solfeggio-Frequenzen, vier spirituelle Kartensets zum Ziehen, darunter Spiegelfragen zur Selbstreflexion, und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
+<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer mit sanfter Entspannungsmusik oder eigenen gespeicherten Klängen, binauralen Schwebungen und Solfeggio-Frequenzen, fünf Kartensets zum Ziehen, darunter Tarot mit den Grossen Arkana und einer Jahreslegung für zwölf Monate sowie Spiegelfragen zur Selbstreflexion, und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap">
@@ -156,13 +156,30 @@ select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);
 #oracle-card .fact b{color:#5b4a52}
 #oracle-card .btn{color:#2b1f2f;border-color:#c7b8a4}
 @keyframes show{from{opacity:0;transform:translateY(10px)}}
+.sym{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#7a4f8a}
+.spread{margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--line);padding-top:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:16px}
+.spread h3{font-size:clamp(28px,4vw,38px)}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.spgrid:empty{display:none}
+.tc{border:2px solid #c9a35c;background:#efe6d8;color:#2b1f2f;border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-height:150px;animation:deal .5s ease-out backwards}
+.tc .sym{width:44px;height:44px}
+.tc small{font-size:13px;color:#6b5a62}
+.tc b{font-family:var(--disp);font-size:18px;line-height:1.1}
+.tc.year{grid-column:span 2;background:#c9a35c;border-color:#e6c98c}
+.tc.year .sym{color:#2b1f2f}
+.tc[aria-pressed=true]{box-shadow:0 0 0 3px var(--frost)}
+@keyframes deal{from{opacity:0;transform:translateY(-14px) rotate(-4deg)}}
+.spdet{background:#efe6d8;color:#2b1f2f;border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;gap:18px;align-items:flex-start}
+.spdet .kicker{color:#7a4f8a}
+.spdet h3{font-size:clamp(28px,4vw,36px)}
+.spdet p{margin-top:6px}
 .prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
 .prep div{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
 .prep b{display:block;font-family:var(--disp);font-size:22px;margin-bottom:4px}
 footer{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.tc{animation:none}.stack.pull .back,#oracle-card,.bowl.ring .w,.slip.burning,.slip.burning::after{animation:none}}
 </style>
 </head>
 <body>
@@ -276,6 +293,7 @@ footer{color:var(--mute);font-size:14px}
         <div class="oracle" id="oracle" aria-live="polite">
           <p class="mute" id="oracle-empty">Noch keine Karte für diese Nacht.</p>
           <div id="oracle-card" hidden>
+            <svg class="sym" id="o-sym" viewBox="0 0 60 60" aria-hidden="true" hidden></svg>
             <p class="kicker" id="o-set"></p>
             <h3 id="o-name"></h3>
             <p class="q" id="o-msg"></p>
@@ -286,6 +304,17 @@ footer{color:var(--mute);font-size:14px}
             </div>
           </div>
         </div>
+      </div>
+      <div class="spread" id="spread">
+        <h3 id="sp-h"></h3>
+        <p class="mute" id="sp-lead">Zwölf Karten der Grossen Arkana, eine für jeden Monat, dazu eine Jahreskarte als Überschrift für das ganze Jahr. Lege sie einmal, am besten in einer ruhigen Rauhnacht. Die Monatskarten erscheinen auch im Jahresspiegel.</p>
+        <div class="nav"><button class="btn pri" id="sp-lay" type="button">Jahreslegung legen</button></div>
+        <div class="spgrid" id="sp-grid"></div>
+        <div class="spdet" id="sp-det" hidden aria-live="polite">
+          <svg class="sym" id="sp-sym" viewBox="0 0 60 60" aria-hidden="true"></svg>
+          <div><p class="kicker" id="sp-k"></p><h3 id="sp-n"></h3><p class="q" id="sp-m"></p><p id="sp-i"></p></div>
+        </div>
+        <div class="nav"><button class="btn ghost" id="sp-redo" type="button" hidden>Neu legen</button></div>
       </div>
     </div>
   </section>
@@ -589,6 +618,7 @@ $("burn").addEventListener("click", async () => {
 });
 
 /* ---------- Jahresspiegel ---------- */
+function tarotOf(k) { const sp = state.docs[`${Y}-tarot`]; return sp && Array.isArray(sp.cards) && TAROT[sp.cards[k - 1]] ? TAROT[sp.cards[k - 1]][0] : ""; }
 function renderMonths() {
   const t = new Date(); const curM = t.getFullYear() === Y + 1 ? t.getMonth() + 1 : 0;
   $("months").innerHTML = NIGHTS.map((n, i) => {
@@ -598,6 +628,7 @@ function renderMonths() {
       ${k === curM ? '<span class="tag">Dieser Monat</span>' : ""}
       <h3>${MONTHS[i]}<small>${k}. Nacht · ${esc(n[0])}</small></h3>
       ${d.word ? `<p style="font-family:var(--disp);font-size:24px;color:var(--frost)">${esc(d.word)}</p>` : ""}
+      ${tarotOf(k) ? `<p class="small">Tarot des Monats: <b>${esc(tarotOf(k))}</b></p>` : ""}
       ${d.mood ? `<div class="bar" title="Stimmung ${d.mood} von 5"><i style="width:${d.mood * 20}%"></i></div>` : ""}
       <p class="ex${ex ? "" : " mute"}">${ex ? esc(ex.length > 320 ? ex.slice(0, 320) + " …" : ex) : "Noch nichts notiert."}</p>
       <label for="mr-${k}" style="margin:4px 0 0">Wie ist es wirklich gekommen?</label>
@@ -927,7 +958,32 @@ $("m-on").addEventListener("change", () => { if (!$("m-on").checked) musicStop(2
 $("m-only").addEventListener("click", () => { if (M.on) musicStop(3); else { $("m-on").checked = true; musicStart(); } });
 
 /* ---------- Kartensets ---------- */
+const TAROT = [
+  ["Der Narr","Wage den Sprung ins Unbekannte. Neubeginn braucht Vertrauen, nicht Gewissheit.","Tu heute etwas zum ersten Mal.",'<path d="M8 48 L30 30 L52 48"/><circle cx="44" cy="16" r="6"/>'],
+  ["Der Magier","Alles, was du brauchst, ist schon in deinen Händen. Setze deine Kraft bewusst ein.","Beginne heute etwas, das du lange aufgeschoben hast.",'<path d="M12 30c0-8 12-8 18 0s18 8 18 0-12-8-18 0-18 8-18 0z"/>'],
+  ["Die Hohepriesterin","Dein inneres Wissen spricht leise. Höre auf deine Intuition und deine Träume.","Achte heute Nacht besonders auf deine Träume.",'<path d="M14 10v40M46 10v40"/><path d="M34 20a10 10 0 1 0 0 20a8 8 0 1 1 0-20z"/>'],
+  ["Die Herrscherin","Fülle, Fruchtbarkeit und Fürsorge. Was du nährst, wird wachsen.","Umsorge heute dich selbst wie ein geliebtes Wesen.",'<circle cx="30" cy="24" r="12"/><path d="M30 36v16M22 45h16"/>'],
+  ["Der Herrscher","Struktur gibt Halt. Übernimm Verantwortung und schaffe ein festes Fundament.","Ordne heute einen Bereich deines Lebens.",'<path d="M14 46h32M18 46V24l12 8 12-8v22"/>'],
+  ["Der Hierophant","Suche nach Sinn und nach Lehrerinnen und Lehrern. Tradition kann tragen.","Lies oder höre heute etwas, das dich geistig nährt.",'<path d="M30 8v44M20 18h20M17 28h26M22 38h16"/>'],
+  ["Die Liebenden","Eine Entscheidung aus dem Herzen steht an. Wähle, was mit dir in Einklang ist.","Frag dich bei einer Entscheidung: Was sagt mein Herz?",'<path d="M30 48C10 34 14 16 24 16c3 0 5 2 6 5 1-3 3-5 6-5 10 0 14 18-6 32z"/>'],
+  ["Der Wagen","Aufbruch und Willenskraft. Halte die Richtung, auch wenn Kräfte an dir ziehen.","Setz dir für diese Woche ein klares Ziel.",'<path d="M10 38h40M16 38l4-16h20l4 16"/><circle cx="20" cy="44" r="5"/><circle cx="40" cy="44" r="5"/>'],
+  ["Die Kraft","Wahre Stärke ist sanft. Mit Geduld und Liebe zähmst du, was wild in dir ist.","Begegne heute deiner Ungeduld mit Freundlichkeit.",'<path d="M20 14c0-4 5-4 10 0s10 4 10 0-5-4-10 0-10 4-10 0z"/><circle cx="30" cy="36" r="12"/>'],
+  ["Der Eremit","Zeit für Rückzug und Innenschau. Dein eigenes Licht weist dir den Weg.","Verbring heute eine Stunde bewusst allein.",'<path d="M24 22h12l-2 16h-8z"/><path d="M30 14v8M30 38v12"/><path d="M30 26l-2 5h4z"/>'],
+  ["Das Rad des Schicksals","Das Leben dreht sich. Was jetzt kommt, ist Teil eines grösseren Zyklus.","Erinnere dich an eine Wende, die sich später als gut erwies.",'<circle cx="30" cy="30" r="18"/><circle cx="30" cy="30" r="4"/><path d="M30 12v36M12 30h36M17 17l26 26M43 17L17 43"/>'],
+  ["Die Gerechtigkeit","Wahrheit und Ausgleich. Was du säst, wirst du ernten.","Kläre heute etwas, das noch offen ist.",'<path d="M30 10v40M20 50h20M14 20h32M14 20l-6 14h12zM46 20l-6 14h12z"/>'],
+  ["Der Gehängte","Ein Perspektivwechsel öffnet neue Sicht. Innehalten ist kein Stillstand.","Betrachte ein Problem heute bewusst von der anderen Seite.",'<path d="M14 10h32M30 10v12"/><path d="M30 22l10 18H20z"/>'],
+  ["Der Tod","Etwas geht zu Ende, damit Neues beginnen kann. Wandlung, nicht Verlust.","Lass heute bewusst eine alte Gewohnheit los.",'<path d="M8 40h44"/><path d="M18 40a12 12 0 0 1 24 0"/><path d="M30 20v-8M16 26l-5-5M44 26l5-5"/>'],
+  ["Die Mässigkeit","Das rechte Mass heilt. Verbinde Gegensätze und finde deine Mitte.","Achte heute auf Balance zwischen Tun und Ruhen.",'<path d="M12 20h14l-2 12h-10zM34 34h14l-2 12h-10z"/><path d="M22 32c4 6 10 6 16 2"/>'],
+  ["Der Teufel","Schau auf deine Abhängigkeiten und Schatten. Erkennen ist der erste Schritt zur Freiheit.","Benenne ehrlich eine Gewohnheit, die dich bindet.",'<ellipse cx="22" cy="30" rx="10" ry="6"/><ellipse cx="38" cy="30" rx="10" ry="6"/>'],
+  ["Der Turm","Ein Umbruch räumt auf, was nicht trägt. Danach ist Raum für Echtes.","Frag dich: Was darf in mir einstürzen?",'<path d="M22 52V22h16v30M20 22l3-6h14l3 6"/><path d="M46 6l-8 12h6l-6 12"/>'],
+  ["Der Stern","Hoffnung und Heilung. Nach dem Sturm leuchtet dein Stern umso klarer.","Schau heute Abend in den Himmel und schreib einen Herzenswunsch auf.",'<path d="M30 8l4 16 16 6-16 6-4 16-4-16-16-6 16-6z"/>'],
+  ["Der Mond","Träume, Ahnungen und Gefühle. Nicht alles ist, wie es scheint. Vertraue deinem Gespür.","Halte morgens deine Träume fest.",'<path d="M38 12a18 18 0 1 0 0 36a14 14 0 1 1 0-36z"/>'],
+  ["Die Sonne","Freude, Lebenskraft und Gelingen. Zeig dich, wie du bist.","Tu heute etwas, das dich zum Strahlen bringt.",'<circle cx="30" cy="30" r="10"/><path d="M30 8v8M30 44v8M8 30h8M44 30h8M15 15l6 6M39 39l6 6M45 15l-6 6M21 39l-6 6"/>'],
+  ["Das Gericht","Ein innerer Ruf weckt dich. Zeit, Altes zu würdigen und neu aufzustehen.","Frag dich: Wozu ruft mich das Leben jetzt?",'<path d="M14 46l26-26M40 20H28M40 20v12"/><path d="M10 52h40"/>'],
+  ["Die Welt","Vollendung und Ganzheit. Ein Kreis schliesst sich, und du bist ganz.","Feiere heute etwas, das du abgeschlossen hast.",'<ellipse cx="30" cy="30" rx="14" ry="20"/><circle cx="30" cy="30" r="3"/>']
+];
 const DECKS = {
+  tarot: ["Tarot", TAROT.map((x) => x.slice(0, 3))],
   spiegel: ["Spiegelfragen", [
     ["Rückblick","Was hat mich im vergangenen Jahr am meisten wachsen lassen, und was hat es mich gekostet?","Schreib drei Momente auf, die dich verändert haben."],
     ["Stolz","Worauf bin ich still stolz, ohne es je laut gesagt zu haben?","Sag es heute einmal laut, und sei es nur zu dir selbst."],
@@ -1020,7 +1076,58 @@ function renderCard() {
   if (!hit) return;
   $("o-set").textContent = `${hit[0]} · ${state.sel}. Nacht`;
   $("o-name").textContent = hit[1][0]; $("o-msg").textContent = hit[1][1]; $("o-imp").textContent = hit[1][2];
+  const tc = hit[0] === "Tarot" ? TAROT.find((x) => x[0] === hit[1][0]) : null;
+  $("o-sym").toggleAttribute("hidden", !tc); if (tc) $("o-sym").innerHTML = tc[3];
 }
+
+/* ---------- Tarot-Jahreslegung ---------- */
+const TID = `${Y}-tarot`;
+let spSel = -1, spAnim = false;
+function renderSpread() {
+  const sp = state.docs[TID], cards = sp && Array.isArray(sp.cards) ? sp.cards : null;
+  $("sp-h").textContent = `Tarot-Jahreslegung ${Y + 1}`;
+  $("sp-lay").hidden = !!cards; $("sp-redo").hidden = !cards; $("sp-lead").hidden = !!cards;
+  if (!cards) { $("sp-grid").innerHTML = ""; $("sp-det").hidden = true; return; }
+  const order = [12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  $("sp-grid").innerHTML = order.map((pos, i) => {
+    const c = TAROT[cards[pos]]; if (!c) return "";
+    const label = pos === 12 ? `Jahreskarte ${Y + 1}` : MONTHS[pos];
+    return `<button type="button" class="tc${pos === 12 ? " year" : ""}" data-pos="${pos}" aria-pressed="${pos === spSel}" style="${spAnim ? `animation-delay:${i * 0.08}s` : "animation:none"}">
+      <svg class="sym" viewBox="0 0 60 60" aria-hidden="true">${c[3]}</svg><small>${label}</small><b>${esc(c[0])}</b></button>`;
+  }).join("");
+  spAnim = false;
+  showSpread(spSel);
+}
+function showSpread(pos) {
+  const sp = state.docs[TID];
+  if (pos < 0 || !sp) { $("sp-det").hidden = true; return; }
+  const c = TAROT[sp.cards[pos]];
+  $("sp-det").hidden = false;
+  $("sp-sym").innerHTML = c[3];
+  $("sp-k").textContent = pos === 12 ? `Jahreskarte ${Y + 1}` : `${MONTHS[pos]} ${Y + 1} · ${pos + 1}. Rauhnacht`;
+  $("sp-n").textContent = c[0]; $("sp-m").textContent = c[1]; $("sp-i").textContent = "Impuls: " + c[2];
+}
+$("sp-grid").addEventListener("click", (e) => {
+  const b = e.target.closest(".tc"); if (!b) return;
+  spSel = +b.dataset.pos;
+  document.querySelectorAll("#sp-grid .tc").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  showSpread(spSel);
+  $("sp-det").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+async function laySpread() {
+  if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
+  const idx = TAROT.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  spSel = 12; spAnim = true;
+  try { await backend.set(TID, { cards: idx.slice(0, 13), ts: Date.now() }); toast("Deine Jahreslegung liegt. Tippe eine Karte an, um sie zu lesen."); }
+  catch { toast("Speichern hat nicht geklappt. Versuch es nochmals."); }
+}
+$("sp-lay").addEventListener("click", laySpread);
+$("sp-redo").addEventListener("click", () => {
+  const b = $("sp-redo");
+  if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Wirklich neu legen? Die jetzige Legung geht verloren."; setTimeout(() => { b.classList.remove("arm"); b.textContent = "Neu legen"; }, 4000); return; }
+  b.classList.remove("arm"); b.textContent = "Neu legen"; laySpread();
+});
 async function draw() {
   if (!state.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); return; }
   const [setName, cards] = DECKS[deck];
@@ -1056,7 +1163,7 @@ function renderMantra() {
 function render() {
   renderLead(); renderMantra(); drawArc(); renderWishes(); renderMonths(); renderBurn();
   if (!state.dirty) fillJournal();
-  renderCard();
+  renderCard(); renderSpread();
 }
 let toastT = 0;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
