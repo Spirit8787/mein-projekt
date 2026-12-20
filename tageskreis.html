@@ -706,8 +706,7 @@ function renderLead() {
   const g = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 17 ? "Guten Tag" : "Guten Abend";
   const t = TONES[new Date().getDay()];
   $("lead").textContent = `${g} · ${fmtLong.format(new Date())}. Heute klingt ${t[0] === "Sonne" ? "die Sonne" : t[0] === "Venus" ? "die Venus" : t[0] === "Mond" ? "der Mond" : t[0] === "Mars" ? "der Mars" : t[0] === "Merkur" ? "der Merkur" : t[0] === "Jupiter" ? "der Jupiter" : "der Saturn"}, ${t[2]}.`;
-  const ev = isEvening();
-  const order = ev ? { "s-abend": 1, "s-klang": 2, "s-morgen": 3, "s-seen": 4, "s-buch": 5 } : { "s-morgen": 1, "s-klang": 2, "s-abend": 3, "s-seen": 4, "s-buch": 5 };
+  const order = { "s-morgen": 1, "s-abend": 2, "s-klang": 3, "s-seen": 4, "s-buch": 5 };
   Object.entries(order).forEach(([id, o]) => { $(id).style.order = o; });
 }
 function drawArc() {
