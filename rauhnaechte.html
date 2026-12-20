@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rauhnächte</title>
-<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer mit sanfter Entspannungsmusik oder eigener Musik, binauralen Schwebungen und Solfeggio-Frequenzen, drei spirituelle Kartensets zum Ziehen und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
+<meta name="claude:search" content="Persönliche Begleit-App für die zwölf Rauhnächte vom 24. Dezember bis 6. Januar. Für jede Nacht gibt es Thema, Impulsfrage, Räuchertipp, Klangschale im eigenen Planetenton pro Nacht, Timer mit sanfter Entspannungsmusik oder eigenen gespeicherten Klängen, binauralen Schwebungen und Solfeggio-Frequenzen, vier spirituelle Kartensets zum Ziehen, darunter Spiegelfragen zur Selbstreflexion, und ein Tagebuch für Träume und Zeichen, dazu das 13-Wünsche-Ritual zum Verbrennen. Aus einem Wort pro Nacht entsteht ein Jahresmantra, und der Jahresspiegel ordnet jede Nacht ihrem Monat zu und lässt im Lauf des Jahres vergleichen. Dunkle Winternacht-Gestaltung mit Mondbogen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap">
@@ -127,6 +127,15 @@ textarea:focus,input:focus{outline:2px solid var(--frost);outline-offset:0;borde
 .vol label{margin:0;font-weight:500;font-size:15px}
 .vol input{flex:1;accent-color:var(--frost);min-height:44px}
 .cardband{background:var(--deep)}
+.own{display:flex;flex-direction:column;gap:12px}
+.snd{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.snd li{display:flex;gap:8px;align-items:center}
+.snd .pick{flex:1;text-align:left;border:1px solid var(--line);background:var(--deep);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.snd .pick[aria-pressed=true]{border-color:var(--frost);box-shadow:0 0 0 1px var(--frost)}
+.snd .pick small{color:var(--mute);font-size:13px;flex:none}
+.snd .del{border:0;background:none;color:var(--mute);min-height:44px;padding:0 8px;font-size:14px}
+.snd .del.arm{color:var(--danger);font-weight:700}
+#snd-add input{flex:1;min-width:160px}
 input[type=file]{width:100%;font:15px var(--body);color:var(--mute)}
 select{width:100%;font:16px var(--body);color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 .draw{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
@@ -228,9 +237,18 @@ footer{color:var(--mute);font-size:14px}
         <div class="music">
           <label class="tog"><input type="checkbox" id="m-on" checked> Sanfte Musik im Hintergrund</label>
           <div class="chips" id="m-style" role="group" aria-label="Musik"></div>
-          <div id="own" hidden><label for="m-file">Eigene Musik vom Handy</label><input type="file" id="m-file" accept="audio/*,.mp3,.m4a,.wav,.aac">
-            <p class="mute small" id="own-info" style="margin-top:6px">Wähle ein Lied oder eine Musikdatei, etwa eine MP3 aus deinen Dateien. Sie läuft in Schleife und bleibt nur, solange die App offen ist.</p>
-            <button class="btn ghost" id="m-clear" type="button" hidden style="margin-top:10px">Musik entfernen</button></div>
+          <div id="own" hidden class="own">
+            <p style="font-weight:700">Meine Klänge</p>
+            <ul class="snd" id="snd-list"></ul>
+            <p class="mute small" id="snd-empty">Noch keine Aufnahme gespeichert. Füge unten deine erste hinzu, zum Beispiel deine Klangschale aus Sprachmemos.</p>
+            <div><label for="m-file">Klang hinzufügen</label><input type="file" id="m-file" accept="audio/*,.mp3,.m4a,.wav,.aac"></div>
+            <div class="row" id="snd-add" hidden>
+              <input type="text" id="snd-name" maxlength="60" aria-label="Name des Klangs" placeholder="Name, z.B. Regenklangsäule">
+              <button class="btn pri" id="snd-save" type="button">Speichern</button>
+              <button class="btn ghost" id="snd-cancel" type="button">Abbrechen</button>
+            </div>
+            <p class="mute small" id="own-info">Die Klänge werden auf diesem Gerät gespeichert. Deine Originale bleiben in der App Dateien.</p>
+          </div>
           <div><label for="m-freq">Grundfrequenz</label><select id="m-freq"></select>
             <p class="mute small" id="f-info" style="margin-top:6px"></p></div>
           <label class="tog"><input type="checkbox" id="b-on"> Binaurale Schwebung (nur mit Kopfhörern)</label>
@@ -262,7 +280,10 @@ footer{color:var(--mute);font-size:14px}
             <h3 id="o-name"></h3>
             <p class="q" id="o-msg"></p>
             <div class="fact"><b>Impuls für heute</b><span id="o-imp"></span></div>
-            <button class="btn ghost" id="redraw" type="button" style="margin-top:14px">Neue Karte ziehen</button>
+            <div class="nav" style="margin-top:14px">
+              <button class="btn ghost" id="o-use" type="button">Ins Tagebuch übernehmen</button>
+              <button class="btn ghost" id="redraw" type="button">Neue Karte ziehen</button>
+            </div>
           </div>
         </div>
       </div>
@@ -634,7 +655,7 @@ $("t-reset").addEventListener("click", () => { clearInterval(T.iv); T.run = fals
 $("strike").addEventListener("click", strike);
 
 /* ---------- Hintergrundmusik (im Browser erzeugt) ---------- */
-const STYLES = [["relax","Entspannung"],["teppich","Klangteppich"],["sphaere","Sphärenklang"],["wind","Windspiel"],["rein","Reiner Ton"],["eigene","Eigene Musik"]];
+const STYLES = [["relax","Entspannung"],["teppich","Klangteppich"],["sphaere","Sphärenklang"],["wind","Windspiel"],["rein","Reiner Ton"],["eigene","Meine Klänge"]];
 const FREQS = [
   ["planet", 0, "Planetenton der Nacht", "Jede Nacht ihr eigener Ton nach den kosmischen Oktaven von Hans Cousto."],
   ["432", 432, "432 Hz, natürliche Stimmung", "Gilt als warm und harmonisch, eine beliebte Stimmung für Meditationsmusik."],
@@ -681,7 +702,7 @@ $("b-wave").addEventListener("click", (e) => {
   renderSound(); restartMusic();
 });
 let mStyle = "relax";
-try { mStyle = localStorage.getItem("rauhnaechte.music") || "relax"; if (mStyle === "eigene") mStyle = "relax"; } catch {}
+try { mStyle = localStorage.getItem("rauhnaechte.music") || "relax"; } catch {}
 $("m-style").innerHTML = STYLES.map(([k, n]) => `<button type="button" class="chip" data-s="${k}" aria-pressed="${k === mStyle}">${n}</button>`).join("");
 const M = { out: null, osc: [], to: 0, on: false, timers: [], src: null };
 const audioEl = new Audio(); audioEl.loop = true; audioEl.preload = "auto";
@@ -751,7 +772,7 @@ function musicStart() {
   M.out = out; M.osc = []; M.on = true;
   if (mStyle === "relax") relax(f, lp, t);
   if (mStyle === "eigene") {
-    if (!audioEl.getAttribute("src")) { M.on = false; $("m-file").click(); toast("Wähl zuerst eine Musikdatei von deinem Handy."); return; }
+    if (!audioEl.getAttribute("src")) { M.on = false; toast(sounds.length ? "Tippe zuerst auf einen deiner Klänge." : "Füge zuerst einen Klang hinzu."); return; }
     if (!M.src) M.src = actx.createMediaElementSource(audioEl);
     try { M.src.disconnect(); } catch {}
     M.src.connect(out); audioEl.currentTime = audioEl.currentTime || 0; audioEl.play().catch(() => {});
@@ -816,32 +837,90 @@ $("m-style").addEventListener("click", (e) => {
   $("own").hidden = mStyle !== "eigene";
   restartMusic();
 });
-const OWN_HINT = "Wähle eine Musikdatei aus der App Dateien, etwa deine Klangschalen-Aufnahme aus Sprachmemos. Sie läuft in Schleife, solange die App offen ist.";
-$("own-info").textContent = OWN_HINT;
-$("m-file").addEventListener("change", () => {
-  const f = $("m-file").files[0]; if (!f) return;
-  if (M.on && mStyle === "eigene") musicStop(0.5);
+/* ---------- Meine Klänge (auf diesem Gerät, IndexedDB) ---------- */
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+let sounds = [], sndSel = ls("sound", ""), pending = null, idb = null, idbOk = true;
+function idbOpen() {
+  return new Promise((res, rej) => {
+    try {
+      const q = indexedDB.open("rauhnaechte-klaenge", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" });
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    } catch (e) { rej(e); }
+  });
+}
+async function idbDo(mode, fn) {
+  idb = idb || await idbOpen();
+  return new Promise((res, rej) => {
+    const t = idb.transaction("s", mode), r = fn(t.objectStore("s"));
+    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const mb = (n) => (n / 1048576).toFixed(1).replace(".", ",") + " MB";
+function renderSounds() {
+  $("snd-empty").hidden = sounds.length > 0;
+  $("snd-list").innerHTML = sounds.map((x) => `<li>
+    <button type="button" class="pick" data-id="${esc(x.id)}" aria-pressed="${x.id === sndSel}"><span>${esc(x.name)}</span><small>${mb(x.size)}</small></button>
+    <button type="button" class="del" data-del="${esc(x.id)}" aria-label="${esc(x.name)} löschen">Löschen</button></li>`).join("");
+}
+function loadSel() {
+  const x = sounds.find((q) => q.id === sndSel);
+  const was = M.on && mStyle === "eigene";
+  if (was) musicStop(0.5);
   audioEl.pause();
-  if (audioEl.src) URL.revokeObjectURL(audioEl.src);
-  audioEl.src = URL.createObjectURL(f); ownName = f.name;
+  if (audioEl.getAttribute("src")) URL.revokeObjectURL(audioEl.src);
+  if (x) { audioEl.src = URL.createObjectURL(new Blob([x.buf], { type: x.type || "audio/mp4" })); ownName = x.name; }
+  else { audioEl.removeAttribute("src"); audioEl.load(); ownName = ""; }
+}
+async function loadSounds() {
+  try { sounds = (await idbDo("readonly", (st) => st.getAll())) || []; }
+  catch { idbOk = false; sounds = []; $("own-info").textContent = "Dauerhaftes Speichern ist in diesem Browser nicht möglich. Ein gewählter Klang bleibt nur, solange die App offen ist."; }
+  sounds.sort((a, b) => a.ts - b.ts);
+  if (!sounds.some((x) => x.id === sndSel)) sndSel = sounds[0] ? sounds[0].id : "";
+  renderSounds(); loadSel();
+}
+$("m-file").addEventListener("change", async () => {
+  const f = $("m-file").files[0]; if (!f) return;
   $("m-file").value = "";
-  $("own-info").textContent = `Gewählt: ${f.name}. Tippe auf »Nur Musik anhören« oder starte den Timer.`;
-  $("m-clear").hidden = false;
+  let buf; try { buf = await f.arrayBuffer(); } catch { toast("Die Datei liess sich nicht lesen."); return; }
+  pending = { buf, type: f.type, size: f.size };
+  $("snd-name").value = f.name.replace(/\.[^.]+$/, "").slice(0, 60);
+  $("snd-add").hidden = false; $("snd-name").focus();
+});
+$("snd-cancel").addEventListener("click", () => { pending = null; $("snd-add").hidden = true; });
+$("snd-save").addEventListener("click", async () => {
+  if (!pending) return;
+  const x = { id: uid(), name: $("snd-name").value.trim() || "Mein Klang", ...pending, ts: Date.now() };
+  pending = null; $("snd-add").hidden = true;
+  if (idbOk) {
+    try { await idbDo("readwrite", (st) => st.put(x)); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} }
+    catch { idbOk = false; toast("Dauerhaft speichern ging nicht. Der Klang bleibt, solange die App offen ist."); }
+  }
+  sounds.push(x); sndSel = x.id; lsSet("sound", sndSel);
+  renderSounds(); loadSel();
+  if (idbOk) toast(`»${x.name}« gespeichert.`);
+});
+$("snd-list").addEventListener("click", async (e) => {
+  const d = e.target.closest(".del");
+  if (d) {
+    if (!d.classList.contains("arm")) { d.classList.add("arm"); d.textContent = "Wirklich?"; setTimeout(() => { if (d.isConnected) { d.classList.remove("arm"); d.textContent = "Löschen"; } }, 3500); return; }
+    const id = d.dataset.del;
+    try { if (idbOk) await idbDo("readwrite", (st) => st.delete(id)); } catch {}
+    sounds = sounds.filter((x) => x.id !== id);
+    if (sndSel === id) { sndSel = sounds[0] ? sounds[0].id : ""; lsSet("sound", sndSel); loadSel(); }
+    renderSounds(); toast("Klang gelöscht. Das Original in Dateien bleibt.");
+    return;
+  }
+  const b = e.target.closest(".pick"); if (!b) return;
+  sndSel = b.dataset.id; lsSet("sound", sndSel); renderSounds(); loadSel();
+  toast(`»${ownName}« ausgewählt. Tippe auf »Nur Musik anhören« oder starte den Timer.`);
 });
 audioEl.addEventListener("error", () => {
   if (!audioEl.getAttribute("src")) return;
   $("own-info").textContent = `»${ownName}« kann hier nicht abgespielt werden. Versuch eine MP3- oder M4A-Datei, zum Beispiel eine Sprachmemo-Aufnahme.`;
 });
-$("m-clear").addEventListener("click", () => {
-  if (M.on) musicStop(0.5);
-  audioEl.pause();
-  if (audioEl.src) URL.revokeObjectURL(audioEl.src);
-  audioEl.removeAttribute("src"); audioEl.load(); ownName = "";
-  $("m-file").value = "";
-  $("own-info").textContent = OWN_HINT;
-  $("m-clear").hidden = true;
-  toast("Musik entfernt. Du kannst eine neue Datei wählen.");
-});
+$("own").hidden = mStyle !== "eigene";
+loadSounds();
 $("m-vol").addEventListener("input", () => { try { localStorage.setItem("rauhnaechte.mvol", $("m-vol").value); } catch {} if (M.on && M.out) M.out.gain.setTargetAtTime(mVol(), actx.currentTime, 0.3); });
 $("b-vol").addEventListener("input", () => { try { localStorage.setItem("rauhnaechte.bvol", $("b-vol").value); } catch {} if (M.on && M.bOut) M.bOut.gain.setTargetAtTime(bVol(), actx.currentTime, 0.3); });
 $("m-on").addEventListener("change", () => { if (!$("m-on").checked) musicStop(2); else if (T.run) musicStart(); });
@@ -849,6 +928,30 @@ $("m-only").addEventListener("click", () => { if (M.on) musicStop(3); else { $("
 
 /* ---------- Kartensets ---------- */
 const DECKS = {
+  spiegel: ["Spiegelfragen", [
+    ["Rückblick","Was hat mich im vergangenen Jahr am meisten wachsen lassen, und was hat es mich gekostet?","Schreib drei Momente auf, die dich verändert haben."],
+    ["Stolz","Worauf bin ich still stolz, ohne es je laut gesagt zu haben?","Sag es heute einmal laut, und sei es nur zu dir selbst."],
+    ["Angst","Welche Angst hat im letzten Jahr Entscheidungen für mich getroffen?","Schreib auf, was du tun würdest, wenn diese Angst nicht da wäre."],
+    ["Energie","Was gibt mir Kraft, und was raubt sie mir, Menschen, Orte, Gewohnheiten?","Mach zwei Listen: Kraftquellen und Kraftfresser."],
+    ["Ungesagtes","Was habe ich jemandem nie gesagt, das gesagt werden möchte?","Schreib einen Brief, den du nicht abschicken musst."],
+    ["Muster","Welche Situation wiederholt sich in meinem Leben immer wieder?","Frag dich: Was will mir dieses Muster zeigen?"],
+    ["Vergebung","Wem, mich selbst eingeschlossen, darf ich vergeben?","Formuliere einen Satz der Vergebung und lies ihn dreimal."],
+    ["Sehnsucht","Wonach sehne ich mich, wenn es ganz still wird?","Lass dir beim Schreiben fünf Minuten Zeit, ohne abzusetzen."],
+    ["Grenzen","Wo habe ich Ja gesagt und Nein gemeint?","Übe einen freundlichen, klaren Nein-Satz für das neue Jahr."],
+    ["Werte","Was ist mir wirklich wichtig, und lebe ich danach?","Nenne deine drei wichtigsten Werte und je ein Beispiel aus deinem Alltag."],
+    ["Innere Stimme","Wie spreche ich mit mir, wenn etwas schiefgeht?","Schreib den Satz auf und formuliere ihn liebevoller."],
+    ["Kind in mir","Was hat mir als Kind Freude gemacht, und wo ist das geblieben?","Plane für den Januar eine kleine Sache, die dein inneres Kind freut."],
+    ["Abschied","Was ist zu Ende, auch wenn ich es noch festhalte?","Schreib auf, wofür du diesem Abschnitt dankbar bist, und lass ihn gehen."],
+    ["Wahrheit","Wo mache ich mir selbst etwas vor?","Schreib einen ehrlichen Satz, ohne ihn zu bewerten."],
+    ["Beziehungen","Welche Menschen bringen mich zum Leuchten, und pflege ich diese Verbindungen?","Nimm dir vor, einem dieser Menschen diese Woche zu schreiben."],
+    ["Körper","Was hat mein Körper mir im letzten Jahr sagen wollen?","Leg eine Hand aufs Herz und frag ihn, was er jetzt braucht."],
+    ["Zeit","Wofür verwende ich meine Zeit, und wofür möchte ich sie verwenden?","Streiche gedanklich eine Sache, die dir Zeit stiehlt."],
+    ["Mut","Welchen Schritt würde ich wagen, wenn ich wüsste, dass ich nicht scheitern kann?","Schreib den kleinsten ersten Schritt dazu auf."],
+    ["Fülle","Wo habe ich schon genug, und merke es nicht?","Zähle zehn Dinge, die dein Leben reich machen."],
+    ["Vision","Wie sieht ein ganz gewöhnlicher, glücklicher Tag in einem Jahr aus?","Beschreib ihn vom Aufwachen bis zum Einschlafen."],
+    ["Lehrmeister","Welcher schwierige Mensch war im letzten Jahr mein Lehrer?","Schreib auf, was du durch ihn über dich gelernt hast."],
+    ["Versprechen","Welches Versprechen möchte ich mir selbst für das neue Jahr geben?","Schreib es auf und leg es zu deinen Wünschen."]
+  ]],
   seele: ["Seelenbotschaften", [
     ["Vertrauen","Du musst den ganzen Weg nicht sehen. Der nächste Schritt genügt.","Tu heute eine Sache, ohne ihr Ergebnis zu kontrollieren."],
     ["Stille","In der Stille hörst du, was im Lärm verloren geht.","Gönn dir heute zehn Minuten ohne Ton und ohne Bildschirm."],
@@ -937,6 +1040,13 @@ $("decks").addEventListener("click", (e) => {
 });
 $("stack").addEventListener("click", draw);
 $("redraw").addEventListener("click", draw);
+$("o-use").addEventListener("click", () => {
+  const ta = $("j-note"), q = `${$("o-name").textContent}: ${$("o-msg").textContent}`;
+  if (!ta.value.includes(q)) ta.value = (ta.value ? ta.value.trimEnd() + "\n\n" : "") + q + "\n";
+  state.dirty = true; $("jf-saved").textContent = "Nicht gespeichert";
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  ta.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
 renderDecks(); renderSound();
 
 /* ---------- Gesamt ---------- */
