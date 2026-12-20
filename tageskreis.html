@@ -269,6 +269,29 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .older{display:flex;flex-direction:column;gap:14px;margin-top:10px}
 .older article{border-top:1px solid var(--line);padding-top:12px}
 .older p{white-space:pre-wrap}
+.moonbox{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.moonline{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.moonline svg{flex:none}
+.moonsp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.moonsp h3{margin:0}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.mcal .wd{font-size:12px;color:var(--mute);padding-bottom:4px}
+.md{position:relative;border:0;background:none;color:var(--ink);padding:4px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;border-radius:12px;font:inherit}
+.md:disabled{opacity:.3}
+.md .dt{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.md .dt.l1{border-color:transparent;background:#ec6a3f55}
+.md .dt.l2{border-color:transparent;background:#ec6a3f99;box-shadow:0 0 8px 1px #ec6a3f40}
+.md .dt.l3{border-color:transparent;background:radial-gradient(circle at 50% 45%,#ffe2a8 0 28%,var(--ember) 70%);box-shadow:0 0 14px 3px #ec6a3f55}
+.md .num{font-size:12px;color:var(--mute)}
+.md.today .num{color:var(--ink);font-weight:700}
+.md.today{outline:1px solid var(--frost)}
+.md .cd{position:absolute;top:4px;right:calc(50% - 18px);width:6px;height:6px;border-radius:50%;background:var(--frost)}
+.md .mo{font-size:10px;color:#e9dfc9}
+.mlegend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);align-items:center}
+.mlegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.atem .phase{min-height:0}
+.atem .spring .core{transition-property:transform;transition-timing-function:ease-in-out}
+.count{font-family:var(--disp);font-size:44px;line-height:1;color:var(--frost)}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ember);animation:pl 1.2s infinite}
 @keyframes pl{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.spring .core{transition:none;transform:scale(1.2)}.pulse{animation:none}.light{transition:none}}
@@ -285,6 +308,17 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <p class="lead" id="lead"></p>
     <p class="err" id="note"></p>
     <div class="arc" id="arc"></div>
+    <div class="moonbox">
+      <p class="moonline" id="moon-line"></p>
+      <div class="moonsp" id="moon-sp" hidden>
+        <p class="kicker" id="moon-k" style="color:var(--frost)"></p>
+        <h3 id="moon-h"></h3>
+        <p class="q" id="moon-q"></p>
+        <p id="moon-r"></p>
+        <textarea id="moon-note" maxlength="1200" placeholder="" style="min-height:80px" aria-label="Deine Gedanken zum Mond"></textarea>
+        <span class="saved" id="moon-saved" aria-live="polite"></span>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -385,6 +419,22 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
           <p class="mute small">Die Musik blendet am Ende sanft aus. Die beschriebenen Wirkungen der Frequenzen stammen aus der Klang-Tradition und sind wissenschaftlich nicht eindeutig belegt. Auf dem iPhone den Lautlos-Schalter ausschalten.</p>
         </div>
       </article>
+      <article class="card reise atem" id="atem" aria-label="Atemübungen" style="margin-top:20px">
+        <h3>Atemübungen</h3>
+        <div class="chips" id="a-type" role="group" aria-label="Atemübung"></div>
+        <p id="a-desc"></p>
+        <div class="ritual" id="a-run" hidden>
+          <div class="spring" id="a-spring"><i></i><i></i><span class="core" id="a-core"></span></div>
+          <div class="phase" id="a-phase" aria-live="polite"></div>
+          <div class="count" id="a-count" aria-hidden="true"></div>
+          <p class="mute small" id="a-round"></p>
+        </div>
+        <div class="nav">
+          <button class="btn pri" id="a-go" type="button">Beginnen</button>
+          <button class="btn ghost" id="a-stop" type="button" hidden>Beenden</button>
+        </div>
+        <label class="tog"><input type="checkbox" id="a-ton" checked> Leiser Ton beim Wechsel, so kannst du die Augen schliessen</label>
+      </article>
       <article class="card reise" id="reise" aria-label="Geführte Klangreise" style="margin-top:20px">
         <h3>Geführte Klangreise</h3>
         <p>Eine sanfte Stimme führt dich durch deinen Körper, von den Füssen bis zum Kopf. Dazwischen klingt die Schale, darunter die Musik, die du oben eingestellt hast.</p>
@@ -478,6 +528,18 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
         <p class="seclabel">Rückblick</p>
         <h2 id="b-h">Mein Tagebuch</h2>
       </div>
+      <div class="card" id="mbild" style="display:flex;flex-direction:column;gap:14px">
+        <h3>Monatsbild</h3>
+        <div class="datebar">
+          <button class="round" id="mb-prev" type="button" aria-label="Früherer Monat">‹</button>
+          <h3 id="mb-h" style="font-size:22px"></h3>
+          <button class="round" id="mb-next" type="button" aria-label="Späterer Monat">›</button>
+        </div>
+        <div class="mcal" id="mcal"></div>
+        <p class="mute" id="mb-sum"></p>
+        <div class="mlegend"><span><i style="background:var(--ember)"></i>Lichter am Abend</span><span><i style="background:var(--frost);width:6px;height:6px"></i>Morgenkarte</span><span>○ Vollmond · ● Neumond</span></div>
+        <p class="mute small">Tippe auf einen Tag, um seine Lichter anzusehen oder zu ergänzen.</p>
+      </div>
       <div class="card" id="wk" style="display:flex;flex-direction:column;gap:14px">
         <h3>Wochenrückblick</h3>
         <p class="mute" id="wk-range"></p>
@@ -560,7 +622,7 @@ const LS = "tageskreis.v1";
 const S = { days: new Map(), st: { own: [], favs: [], reviews: {} }, mode: "local", loaded: true, backend: null };
 function lsLoad() { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { return {}; } }
 function lsSave() { const o = { days: Object.fromEntries(S.days), st: S.st }; try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} }
-function cleanDay(v) { return { items: Array.isArray(v && v.items) ? v.items.filter((x) => typeof x === "string") : [], card: v && v.card && typeof v.card === "object" ? v.card : null }; }
+function cleanDay(v) { return { items: Array.isArray(v && v.items) ? v.items.filter((x) => typeof x === "string") : [], card: v && v.card && typeof v.card === "object" ? v.card : null, moon: v && typeof v.moon === "string" ? v.moon : "", moonT: v && typeof v.moonT === "string" ? v.moonT : "" }; }
 function cleanSt(v) { return { own: Array.isArray(v && v.own) ? v.own.filter((x) => x && typeof x.text === "string") : [], favs: Array.isArray(v && v.favs) ? v.favs.filter((x) => typeof x === "string") : [], reviews: v && v.reviews && typeof v.reviews === "object" && !Array.isArray(v.reviews) ? v.reviews : {} }; }
 function useLocal() {
   S.mode = "local"; S.loaded = true;
@@ -599,7 +661,7 @@ async function boot() {
     useLocal(); renderAll();
   });
 }
-const dayOf = (k) => S.days.get(k) || { items: [], card: null };
+const dayOf = (k) => S.days.get(k) || { items: [], card: null, moon: "" };
 async function saveDay(k, patch) {
   if (!S.loaded) { toast("Deine Einträge werden noch geladen. Einen Moment bitte."); throw new Error("loading"); }
   const v = { ...dayOf(k), ...patch };
@@ -634,7 +696,7 @@ function drawArc() {
     <g class="hit" data-go="s-morgen" tabindex="0" role="button" aria-label="Zum Morgen">${rays}<circle class="sun" cx="${x0}" cy="${bottom}" r="14"/>
       <text x="${x0 - 4}" y="${bottom + 44}" text-anchor="start">Morgen</text></g>
     <g class="hit" data-go="s-klang" tabindex="0" role="button" aria-label="Zum Klang"><text x="${cx}" y="${top + 6}" text-anchor="middle">Klang</text></g>
-    <g class="hit" data-go="s-abend" tabindex="0" role="button" aria-label="Zum Abend"><circle class="moonc" cx="${x1}" cy="${bottom}" r="15"/><circle cx="${x1 + 7}" cy="${bottom - 5}" r="13" fill="var(--deep)"/>
+    <g class="hit" data-go="s-abend" tabindex="0" role="button" aria-label="Zum Abend">${moonSvgInner(x1, bottom, 15, new Date())}
       <text x="${x1 + 4}" y="${bottom + 44}" text-anchor="end">Abend</text></g>
     <circle class="now" cx="${nx}" cy="${ny}" r="9"/><circle cx="${nx}" cy="${ny}" r="15" fill="none" stroke="var(--frost)" stroke-opacity=".4"/>
     <text x="${nx}" y="${ny - 22}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${pad(n.getHours())}:${pad(n.getMinutes())}</text></svg>`;
@@ -762,7 +824,7 @@ async function draw() {
   st.classList.remove("pull", "mixing");
   mixCount[deck] = 0; showMix();
   try { await saveDay(today(), { card: ref }); } catch { return; }
-  renderCard(); toast("Deine Karte des Tages ist da.");
+  renderCard(); renderMonth(); toast("Deine Karte des Tages ist da.");
 }
 $("drawbtn").addEventListener("click", draw);
 $("redraw").addEventListener("click", draw);
@@ -1298,11 +1360,12 @@ function renderJar() {
 $("jar-next").addEventListener("click", () => { pickJar(); renderJar(); });
 let shown = 7;
 function renderDays() {
-  const keys = [...S.days.keys()].filter((k) => dayOf(k).items.length || dayOf(k).card).sort().reverse();
+  const keys = [...S.days.keys()].filter((k) => dayOf(k).items.length || dayOf(k).card || dayOf(k).moon).sort().reverse();
   if (!keys.length) { $("days").innerHTML = '<p class="empty">Deine Tage erscheinen hier: die Karte vom Morgen und deine Lichter vom Abend.</p>'; $("more").hidden = true; return; }
   $("days").innerHTML = keys.slice(0, shown).map((k) => {
     const v = dayOf(k), c = cardOf(v.card);
     return `<article class="day"><b>${esc(fmtShort.format(parseKey(k)))}</b>
+      ${v.moon ? `<p class="mute small">Mond · ${esc(v.moonT || "Mondnotiz")}</p><p style="white-space:pre-wrap">${esc(v.moon)}</p>` : ""}
       ${c ? `<p class="mute small">Morgen · ${esc(c.set)}</p><p class="mc">${esc(c.name ? c.name + ": " : "")}${esc(c.msg)}</p>` : ""}
       ${v.items.length ? `<p class="mute small">Abend · ${v.items.length} ${v.items.length === 1 ? "Licht" : "Lichter"}</p><ol>${v.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${v.items.length || k === eveningKey() ? `<button class="btn ghost" type="button" data-edit="${esc(k)}" style="align-self:flex-start">Lichter bearbeiten</button>` : ""}</article>`;
@@ -1332,7 +1395,7 @@ $("add-form").addEventListener("submit", async (e) => {
 function renderSide() {
   const s = stats(); $("st-streak").textContent = s.streak; $("st-evenings").textContent = s.evenings; $("st-total").textContent = s.total;
   if (!jar || !(S.days.get(jar.k) || { items: [] }).items.includes(jar.t)) pickJar();
-  renderJar(); renderDays(); renderMine();
+  renderJar(); renderDays(); renderMine(); renderMonth();
 }
 
 /* ---------- Gesehen werden ---------- */
@@ -1536,6 +1599,147 @@ $("wk-keep").addEventListener("click", async () => {
 });
 $("wk-read").addEventListener("click", () => { const v = S.st.reviews[S.wkShow || eveningKey()]; if (v) say(v.text + "\n\n" + v.satz); });
 
+
+/* ---------- Mond ---------- */
+const SYN = 29.530588853;
+function phaseJD(k) { // Meeus, Kap. 49: k ganz = Neumond, k + 0.5 = Vollmond
+  const T = k / 1236.85, rad = Math.PI / 180, E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  let jd = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3;
+  const M = (2.5534 + 29.1053567 * k) * rad, Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * rad, F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * rad, O = (124.7746 - 1.56375588 * k) * rad;
+  const full = k % 1 !== 0;
+  const c = full
+    ? [-0.40614 * Math.sin(Mp), 0.17302 * E * Math.sin(M), 0.01614 * Math.sin(2 * Mp), 0.01043 * Math.sin(2 * F), 0.00734 * E * Math.sin(Mp - M), -0.00515 * E * Math.sin(Mp + M), 0.00209 * E * E * Math.sin(2 * M), -0.00111 * Math.sin(Mp - 2 * F), -0.00057 * Math.sin(Mp + 2 * F), 0.00056 * E * Math.sin(2 * Mp + M), -0.00042 * Math.sin(3 * Mp), 0.00042 * E * Math.sin(M + 2 * F), 0.00038 * E * Math.sin(M - 2 * F), -0.00024 * E * Math.sin(2 * Mp - M), -0.00017 * Math.sin(O)]
+    : [-0.4072 * Math.sin(Mp), 0.17241 * E * Math.sin(M), 0.01608 * Math.sin(2 * Mp), 0.01039 * Math.sin(2 * F), 0.00739 * E * Math.sin(Mp - M), -0.00514 * E * Math.sin(Mp + M), 0.00208 * E * E * Math.sin(2 * M), -0.00111 * Math.sin(Mp - 2 * F), -0.00057 * Math.sin(Mp + 2 * F), 0.00056 * E * Math.sin(2 * Mp + M), -0.00042 * Math.sin(3 * Mp), 0.00042 * E * Math.sin(M + 2 * F), 0.00038 * E * Math.sin(M - 2 * F), -0.00024 * E * Math.sin(2 * Mp - M), -0.00017 * Math.sin(O)];
+  return jd + c.reduce((a, b) => a + b, 0);
+}
+const jdToDate = (jd) => new Date((jd - 2440587.5) * 864e5 - 69e3);
+function moonEvents(from, to) {
+  const k0 = Math.floor((from.getFullYear() + from.getMonth() / 12 - 2000) * 12.3685) - 2, out = [];
+  for (let k = k0; k < k0 + 60; k += 0.5) { const d = jdToDate(phaseJD(k)); if (d > to) break; if (d >= from) out.push({ d, full: k % 1 !== 0 }); }
+  return out;
+}
+function moonAge(d) { const ev = moonEvents(addDays(d, -32), d).filter((e) => !e.full); const last = ev[ev.length - 1]; return last ? (d - last.d) / 864e5 : 0; }
+function moonName(a) { return a < 1.85 ? "Neumond" : a < 5.54 ? "Zunehmende Sichel" : a < 9.23 ? "Zunehmender Halbmond" : a < 12.92 ? "Zunehmender Mond" : a < 16.61 ? "Vollmond" : a < 20.3 ? "Abnehmender Mond" : a < 23.99 ? "Abnehmender Halbmond" : a < 27.68 ? "Abnehmende Sichel" : "Neumond"; }
+function moonSvgInner(cx, cy, r, d) {
+  const p = (moonAge(d) % SYN) / SYN, c = Math.cos(2 * Math.PI * p), rx = Math.abs(c) * r, wax = p < 0.5;
+  const path = wax ? `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx} ${r} 0 0 ${c > 0 ? 0 : 1} ${cx} ${cy - r}Z` : `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}A${rx} ${r} 0 0 ${c > 0 ? 1 : 0} ${cx} ${cy - r}Z`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a2f45"/><path d="${path}" fill="#e9dfc9"/>`;
+}
+const MOON_SP = {
+  full: ["Vollmond", "Loslassen und danken", "Was darf ich loslassen, damit wieder Raum entsteht?",
+    "Kleines Ritual: Schreib auf, was du loslassen möchtest. Schlag die Klangschale an und lies es leise vor. Dann danke für das, was gerade voll und rund ist in deinem Leben.", "Was ich loslasse, wofür ich danke …"],
+  new: ["Neumond", "Säen und neu beginnen", "Welchen Samen möchte ich in diesem Mondzyklus säen?",
+    "Kleines Ritual: Schreib einen Wunsch in der Gegenwartsform auf, als wäre er schon wahr, zum Beispiel »Ich lebe mit Leichtigkeit«. Schlag die Klangschale an und atme dreimal in diesen Satz hinein.", "Mein Samen für diesen Mondzyklus …"]
+};
+function moonToday() {
+  const n = new Date(), t = today();
+  const ev = moonEvents(addDays(n, -2), addDays(n, 2)).map((e) => ({ ...e, k: keyOf(e.d) }));
+  const hit = ev.find((e) => e.k === t) || ev.find((e) => e.k === keyOf(addDays(n, 1))) || ev.find((e) => e.k === keyOf(addDays(n, -1)));
+  return hit ? { ...hit, rel: hit.k === t ? "Heute" : hit.k > t ? "Morgen" : "Gestern" } : null;
+}
+function renderMoon() {
+  const n = new Date(), a = moonAge(n), nm = moonName(a);
+  const next = moonEvents(n, addDays(n, 31));
+  const nf = next.find((e) => e.full), nn = next.find((e) => !e.full);
+  const dd = (e) => Math.max(0, daysBetween(today(), keyOf(e.d)));
+  const nx = nf && (!nn || nf.d < nn.d) ? ["Vollmond", nf] : ["Neumond", nn];
+  const left = nx[1] ? dd(nx[1]) : 0;
+  $("moon-line").innerHTML = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${moonSvgInner(11, 11, 10, n)}</svg><span>${esc(nm)}${nx[1] && left > 0 ? ` · ${left === 1 ? "morgen" : `in ${left} Tagen`} ${nx[0]} (${esc(fmtDM.format(nx[1].d))})` : ""}</span>`;
+  const sp = moonToday();
+  $("moon-sp").hidden = !sp;
+  if (!sp) return;
+  const m = MOON_SP[sp.full ? "full" : "new"];
+  $("moon-k").textContent = `${sp.rel} ${sp.rel === "Gestern" ? "war" : "ist"} ${m[0]} · ${pad(sp.d.getHours())}:${pad(sp.d.getMinutes())} Uhr`;
+  $("moon-h").textContent = m[1]; $("moon-q").textContent = m[2]; $("moon-r").textContent = m[3];
+  const ta = $("moon-note"); ta.placeholder = m[4];
+  if (ta !== document.activeElement) ta.value = dayOf(sp.k).moon || "";
+  S.moonK = sp.k; S.moonT = m[0];
+}
+let moonT = 0;
+$("moon-note").addEventListener("input", () => {
+  $("moon-saved").textContent = "…"; clearTimeout(moonT);
+  moonT = setTimeout(async () => { try { await saveDay(S.moonK, { moon: $("moon-note").value.trim(), moonT: S.moonT }); $("moon-saved").textContent = "Gespeichert"; renderDays(); } catch { $("moon-saved").textContent = "Noch nicht gespeichert"; } }, 800);
+});
+
+/* ---------- Monatsbild ---------- */
+let mbM = new Date(); mbM = new Date(mbM.getFullYear(), mbM.getMonth(), 1);
+const fmtMonth = new Intl.DateTimeFormat("de-CH", { month: "long", year: "numeric" });
+function renderMonth() {
+  const y = mbM.getFullYear(), m = mbM.getMonth(), days = new Date(y, m + 1, 0).getDate(), lead = (mbM.getDay() + 6) % 7, now = new Date();
+  $("mb-h").textContent = fmtMonth.format(mbM);
+  $("mb-next").disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
+  const ev = {}; moonEvents(addDays(mbM, -1), new Date(y, m + 1, 1)).forEach((e) => { ev[keyOf(e.d)] = e.full ? "○" : "●"; });
+  let html = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((w) => `<span class="wd">${w}</span>`).join("") + "<span></span>".repeat(lead);
+  let ev2 = 0, cards = 0, lights = 0;
+  for (let d = 1; d <= days; d++) {
+    const k = `${y}-${pad(m + 1)}-${pad(d)}`, v = dayOf(k), n = v.items.length, fut = k > eveningKey() && k > today();
+    if (n) { ev2++; lights += n; } if (v.card) cards++;
+    const lv = n >= 5 ? 3 : n >= 3 ? 2 : n ? 1 : 0;
+    const label = `${d}. ${fmtMonth.format(mbM)}: ${n ? n + (n === 1 ? " Licht" : " Lichter") : "keine Lichter"}${v.card ? ", Morgenkarte" : ""}${ev[k] ? (ev[k] === "○" ? ", Vollmond" : ", Neumond") : ""}`;
+    html += `<button type="button" class="md${k === today() ? " today" : ""}" data-k="${k}" ${fut ? "disabled" : ""} aria-label="${esc(label)}"><span class="dt${lv ? " l" + lv : ""}"></span>${v.card ? '<i class="cd"></i>' : ""}<span class="num">${d}${ev[k] ? `<span class="mo"> ${ev[k]}</span>` : ""}</span></button>`;
+  }
+  $("mcal").innerHTML = html;
+  $("mb-sum").textContent = ev2 || cards ? `${ev2} ${ev2 === 1 ? "Abend" : "Abende"} mit ${lights} ${lights === 1 ? "Licht" : "Lichtern"} · ${cards} ${cards === 1 ? "Morgenkarte" : "Morgenkarten"}` : "In diesem Monat gibt es noch keine Einträge.";
+}
+$("mb-prev").addEventListener("click", () => { mbM = new Date(mbM.getFullYear(), mbM.getMonth() - 1, 1); renderMonth(); });
+$("mb-next").addEventListener("click", () => { if ($("mb-next").disabled) return; mbM = new Date(mbM.getFullYear(), mbM.getMonth() + 1, 1); renderMonth(); });
+$("mcal").addEventListener("click", (e) => { const b = e.target.closest(".md"); if (!b || b.disabled) return; const k = b.dataset.k > eveningKey() ? eveningKey() : b.dataset.k; goDay(k).then(() => go("s-abend")); });
+
+/* ---------- Atemübungen ---------- */
+const BR = {
+  klar: ["Klar werden · 4-4-4-4", [["Einatmen", 4, "in"], ["Halten", 4, "hold"], ["Ausatmen", 4, "out"], ["Halten", 4, "hold"]], 6, "Die Box-Atmung, etwa 1½ Minuten. Macht wach und klar, schön am Morgen oder vor einem Gespräch."],
+  ruhe: ["Ruhe finden · 5-5", [["Einatmen", 5, "in"], ["Ausatmen", 5, "out"]], 18, "Gleichmässiges Atmen, 3 Minuten. Bringt Herz und Atem in einen ruhigen, gemeinsamen Rhythmus."],
+  schlaf: ["Einschlafen · 4-7-8", [["Einatmen durch die Nase", 4, "in"], ["Halten", 7, "hold"], ["Ausatmen durch den Mund", 8, "out"]], 4, "Vier ruhige Runden, gut im Bett vor dem Einschlafen. Wenn dir schwindlig wird, atme einfach normal weiter."]
+};
+const A = { type: (() => { const h = new Date().getHours(); return h >= 18 || h < 4 ? "schlaf" : h < 11 ? "klar" : "ruhe"; })(), tok: null };
+function renderAtem() {
+  $("a-type").innerHTML = Object.entries(BR).map(([k, v]) => `<button type="button" class="chip" data-a="${k}" aria-pressed="${k === A.type}">${esc(v[0])}</button>`).join("");
+  $("a-desc").textContent = BR[A.type][3];
+}
+$("a-type").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b || A.tok) return; A.type = b.dataset.a; renderAtem(); });
+function cue(hi) {
+  if (!$("a-ton").checked) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.value = hi ? 528 : 396;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.5);
+  } catch {}
+}
+async function runAtem() {
+  if (A.tok) return;
+  const tok = { stop: false }; A.tok = tok;
+  const [, steps, rounds] = BR[A.type], core = $("a-core");
+  $("a-run").hidden = false; $("a-go").hidden = true; $("a-stop").hidden = false; $("a-type").hidden = true;
+  try { if (navigator.wakeLock) A.lock = await navigator.wakeLock.request("screen"); } catch {}
+  core.style.transitionDuration = "1.5s"; core.style.transform = "scale(.75)";
+  $("a-phase").textContent = "Ankommen"; $("a-count").textContent = ""; $("a-round").textContent = "Setz dich bequem hin.";
+  try {
+    if (!(await rWait(3, tok))) return;
+    for (let r = 1; r <= rounds; r++) {
+      for (const [name, sec, kind] of steps) {
+        $("a-phase").textContent = name; $("a-round").textContent = `Runde ${r} von ${rounds}`;
+        if (kind !== "hold") { core.style.transitionDuration = sec + "s"; core.style.transform = kind === "in" ? "scale(1.9)" : "scale(.75)"; }
+        cue(kind === "in");
+        for (let i = sec; i > 0; i--) { $("a-count").textContent = i; if (!(await rWait(1, tok))) return; }
+      }
+    }
+    core.style.transitionDuration = "2s"; core.style.transform = "scale(1.2)";
+    $("a-phase").textContent = "Schön. Spür noch einen Moment nach."; $("a-count").textContent = ""; $("a-round").textContent = "";
+    await rWait(6, tok);
+  } finally { if (A.tok === tok) endAtem(); }
+}
+function endAtem() {
+  if (A.tok) A.tok.stop = true; A.tok = null;
+  try { A.lock && A.lock.release(); } catch {} A.lock = null;
+  $("a-run").hidden = true; $("a-go").hidden = false; $("a-stop").hidden = true; $("a-type").hidden = false;
+  $("a-core").style.transform = ""; $("a-core").style.transitionDuration = "";
+}
+$("a-go").addEventListener("click", runAtem);
+$("a-stop").addEventListener("click", endAtem);
+renderAtem();
+
 /* ---------- Übernahme aus Abendlicht und Kraftquelle ---------- */
 const MON = { januar: 1, februar: 2, märz: 3, maerz: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 function parseAbendlicht(txt) {
@@ -1569,7 +1773,7 @@ $("imp-go").addEventListener("click", async () => {
 
 /* ---------- Gesamt ---------- */
 function renderAll() {
-  renderLead(); drawArc(); renderDecks(); renderCard(); renderWeek();
+  renderLead(); drawArc(); renderMoon(); renderDecks(); renderCard(); renderWeek(); renderMonth();
   if (!E.dirty && !(document.activeElement && document.activeElement.closest("#glist")) && S.dictState === "idle") loadEditor(E.edit);
   renderSide();
 }
