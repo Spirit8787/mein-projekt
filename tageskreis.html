@@ -1716,6 +1716,7 @@ $("mcal").addEventListener("click", (e) => { const b = e.target.closest(".md"); 
 const BR = {
   klar: ["Klar werden · 4-4-4-4", [["Einatmen", 4, "in"], ["Halten", 4, "hold"], ["Ausatmen", 4, "out"], ["Halten", 4, "hold"]], 6, "Die Box-Atmung, etwa 1½ Minuten. Macht wach und klar, schön am Morgen oder vor einem Gespräch."],
   ruhe: ["Ruhe finden · 5-5", [["Einatmen", 5, "in"], ["Ausatmen", 5, "out"]], 18, "Gleichmässiges Atmen, 3 Minuten. Bringt Herz und Atem in einen ruhigen, gemeinsamen Rhythmus."],
+  entspannen: ["Entspannen · 3-3-6", [["Einatmen", 3, "in"], ["Halten", 3, "hold"], ["Ausatmen", 6, "out"]], 10, "Zehn ruhige Runden, etwa 2 Minuten. Das lange Ausatmen beruhigt und lässt los, schön zwischendurch oder am Abend."],
   schlaf: ["Einschlafen · 4-7-8", [["Einatmen durch die Nase", 4, "in"], ["Halten", 7, "hold"], ["Ausatmen durch den Mund", 8, "out"]], 4, "Vier ruhige Runden, gut im Bett vor dem Einschlafen. Wenn dir schwindlig wird, atme einfach normal weiter."]
 };
 const A = { type: (() => { const h = new Date().getHours(); return h >= 18 || h < 4 ? "schlaf" : h < 11 ? "klar" : "ruhe"; })(), tok: null };
