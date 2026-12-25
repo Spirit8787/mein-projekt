@@ -616,7 +616,7 @@ function renderWishes() {
   const burned = list.filter((x) => x.b).length;
   const open = new Date() >= new Date(Y + 1, 0, 6) || burned >= 12;
   slips.innerHTML = list.map((x, i) => x.b
-    ? `<div class="slip gone">${x.b}. Nacht</div>`
+    ? `<div class="slip gone"><span><b style="display:block;font-family:var(--disp);font-size:21px;color:var(--ink)">Wunsch ${i + 1}</b>${x.b}. Nacht</span></div>`
     : `<div class="slip${open ? " last" : ""}" data-i="${i}">✶</div>`).join("");
   const left = list.find((x) => !x.b);
   $("reveal").hidden = !(open && left);
